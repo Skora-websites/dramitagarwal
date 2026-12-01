@@ -1,0 +1,1257 @@
+/* =========================================================
+   Dr. Amit Aggrawal — Noida Orthopaedic Clinic
+   Editorial / cinematic design system
+   ========================================================= */
+
+:root {
+  --bone: #edf3fa;
+  --bone-2: #e1eaf5;
+  --paper: #f5f9fd;
+  --ink: #0c1f33;
+  --ink-soft: #4c627a;
+  --forest: #0a2540;
+  --forest-2: #123457;
+  --moss: #24549c;
+  --teal: #0d3350;
+  --accent: #2e66c4;
+  --accent-2: #c3d7f2;
+  --gold: var(--accent);
+  --gold-2: var(--accent-2);
+  --line: rgba(12, 31, 51, 0.12);
+  --line-light: rgba(245, 249, 253, 0.16);
+  --serif: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --display: var(--font-archivo), "Archivo Black", "Helvetica Neue", Arial, sans-serif;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --nav-h: 64px;
+  --radius: 22px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bone);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.6'/></svg>");
+}
+
+body.is-locked {
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--gold-2);
+  color: var(--ink);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+
+section[id] {
+  scroll-margin-top: 104px;
+}
+
+.wrap {
+  width: min(1280px, calc(100% - 112px));
+  margin-inline: auto;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 9999;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: var(--bone);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.3s var(--ease);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+.serif {
+  font-family: var(--serif);
+}
+
+.h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(2.2rem, 4.2vw, 3.9rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.h2 em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--moss);
+}
+
+.lead {
+  margin: 0;
+  font-size: clamp(1rem, 1.15vw, 1.1rem);
+  line-height: 1.75;
+  color: var(--ink-soft);
+  max-width: 46ch;
+}
+
+.section {
+  padding: clamp(80px, 10vw, 140px) 0;
+  position: relative;
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 17px 28px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.45s var(--ease),
+    color 0.45s var(--ease),
+    border-color 0.45s var(--ease),
+    transform 0.45s var(--ease);
+}
+
+.btn .arrow {
+  font-size: 15px;
+  line-height: 1;
+  transition: transform 0.45s var(--ease);
+}
+
+.btn:hover .arrow {
+  transform: translateX(5px);
+}
+
+.btn--primary {
+  background: var(--forest);
+  color: var(--bone);
+}
+
+.btn--primary:hover {
+  background: var(--moss);
+  transform: translateY(-2px);
+}
+
+.btn--gold {
+  background: var(--gold-2);
+  color: #0c1f33;
+}
+
+.btn--gold:hover {
+  background: var(--gold);
+  color: var(--paper);
+}
+
+/* ---------- reveal ---------- */
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 1s var(--ease),
+    transform 1.1s var(--ease);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+[data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+[data-reveal="fade"] {
+  transform: none;
+}
+
+[data-reveal="scale"] {
+  transform: scale(0.95);
+}
+
+[data-reveal="left"] {
+  transform: translateX(-36px);
+}
+
+[data-reveal="right"] {
+  transform: translateX(36px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* =========================================================
+   Navigation
+   ========================================================= */
+
+.nav {
+  position: fixed;
+  top: 18px;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: min(1320px, calc(100% - 40px));
+  height: 56px;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  background: rgba(240, 245, 252, 0.92);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(12, 31, 51, 0.14);
+  border-radius: 12px;
+  box-shadow: 0 14px 32px -12px rgba(10, 37, 64, 0.08), 0 2px 6px rgba(0, 0, 0, 0.02);
+  transition:
+    box-shadow 0.35s var(--ease),
+    background 0.35s var(--ease),
+    border-color 0.35s var(--ease);
+}
+
+.nav.is-stuck {
+  background: rgba(245, 249, 253, 0.96);
+  box-shadow: 0 18px 40px -12px rgba(10, 37, 64, 0.12), 0 4px 10px rgba(0, 0, 0, 0.03);
+  border-color: rgba(12, 31, 51, 0.18);
+}
+
+.nav-inner {
+  width: 100%;
+  height: 100%;
+  padding-inline: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  text-decoration: none;
+  flex: none;
+}
+
+.brand-logo-img {
+  height: 38px;
+  width: auto;
+  max-width: 230px;
+  object-fit: contain;
+  display: block;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-link {
+  position: relative;
+  font-family: var(--sans);
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: capitalize;
+  text-decoration: none;
+  color: #1a3a5c;
+  opacity: 0.85;
+  transition: all 0.25s var(--ease);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-link.is-active {
+  font-weight: 700;
+  color: #0a2540;
+  opacity: 1;
+}
+
+.nav-link:hover {
+  opacity: 1;
+  color: #0a2540;
+  transform: translateY(-1px);
+}
+
+.nav-link--external .nav-arrow {
+  font-size: 12px;
+  opacity: 0.7;
+  transition: transform 0.2s ease;
+}
+
+.nav-link--external:hover .nav-arrow {
+  transform: translate(2px, -2px);
+  opacity: 1;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+
+.nav-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 18px;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #0c1f33;
+  background: transparent;
+  border: 1.5px solid rgba(12, 31, 51, 0.35);
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.25s var(--ease);
+}
+
+.nav-cta-btn:hover {
+  background: #0c1f33;
+  color: #ffffff;
+  border-color: #0c1f33;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(12, 31, 51, 0.15);
+}
+
+.nav-cta-btn .nav-arrow {
+  font-size: 12px;
+  transition: transform 0.2s ease;
+}
+
+.nav-cta-btn:hover .nav-arrow {
+  transform: translate(2px, -2px);
+}
+
+  .nav-toggle {
+    display: none;
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+
+  .nav-toggle span {
+    position: absolute;
+    left: 50%;
+    width: 18px;
+    height: 1px;
+    background: var(--ink);
+    transform: translateX(-50%);
+    transition: transform 0.4s var(--ease), opacity 0.3s;
+  }
+
+  .nav-toggle span:first-child {
+    top: 20px;
+  }
+
+  .nav-toggle span:last-child {
+    top: 25px;
+  }
+
+  .nav.is-open .nav-toggle span:first-child {
+    transform: translateX(-50%) translateY(2.5px) rotate(45deg);
+  }
+
+  .nav.is-open .nav-toggle span:last-child {
+    transform: translateX(-50%) translateY(-2.5px) rotate(-45deg);
+  }
+
+/* mobile menu */
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 120px 40px 48px;
+  background: var(--forest);
+  color: var(--bone);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-12px);
+  transition:
+    opacity 0.45s var(--ease),
+    visibility 0.45s,
+    transform 0.55s var(--ease);
+}
+
+.mobile-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.mobile-menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mobile-menu li {
+  border-bottom: 1px solid var(--line-light);
+}
+
+.mobile-menu a.mobile-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 18px 0;
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 7vw, 2.4rem);
+  font-weight: 300;
+  text-decoration: none;
+  color: var(--bone);
+}
+
+.mobile-menu a.mobile-link span {
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--gold-2);
+}
+
+.mobile-menu .mobile-foot {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* =========================================================
+   Appointment Modal (WhatsApp Booking Overlay)
+   ========================================================= */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(10, 37, 64, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  animation: modalFadeIn 0.25s var(--ease);
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 36px 32px 30px;
+  box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.35), 0 10px 24px -5px rgba(10, 37, 64, 0.15);
+  border: 1px solid rgba(12, 31, 51, 0.1);
+  animation: modalSlideUp 0.3s var(--ease);
+}
+
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #f0f5fa;
+  border: 1px solid rgba(12, 31, 51, 0.08);
+  color: #143352;
+  font-size: 15px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all 0.2s var(--ease);
+}
+
+.modal-close:hover {
+  background: #0c1f33;
+  color: #ffffff;
+}
+
+.modal-head {
+  margin-bottom: 22px;
+}
+
+.modal-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #1c5f96;
+  background: #e3eefb;
+  padding: 4px 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+.modal-title {
+  margin: 0 0 8px;
+  font-family: var(--sans);
+  font-size: 24px;
+  font-weight: 800;
+  color: #0c1f33;
+  letter-spacing: -0.02em;
+}
+
+.modal-subtitle {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #4c627a;
+}
+
+.modal-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.modal-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-field--full {
+  grid-column: span 2;
+}
+
+.modal-field label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #143352;
+  margin-bottom: 6px;
+}
+
+.modal-field input,
+.modal-field select,
+.modal-field textarea {
+  width: 100%;
+  padding: 10px 13px;
+  border: 1.5px solid #d2dfee;
+  border-radius: 10px;
+  font-family: var(--sans);
+  font-size: 14px;
+  background-color: #fbfdff;
+  color: #0c1f33;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.modal-field input:focus,
+.modal-field select:focus,
+.modal-field textarea:focus {
+  outline: none;
+  border-color: #2e66c4;
+  box-shadow: 0 0 0 3px rgba(46, 102, 196, 0.15);
+  background-color: #ffffff;
+}
+
+.modal-field textarea {
+  resize: vertical;
+  min-height: 60px;
+}
+
+.modal-actions {
+  margin-top: 6px;
+}
+
+.btn-modal-submit {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 24px;
+  background: #25D366;
+  color: #ffffff;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.25s var(--ease);
+  box-shadow: 0 4px 16px rgba(37, 211, 102, 0.35);
+}
+
+.btn-modal-submit:hover {
+  background: #20ba5a;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(37, 211, 102, 0.45);
+}
+
+.btn-modal-submit .wa-icon {
+  font-size: 18px;
+}
+
+.modal-foot-alt {
+  text-align: center;
+  margin-top: 14px;
+  font-size: 12.5px;
+  color: #6a7c92;
+}
+
+.modal-foot-alt a {
+  color: #1c5f96;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .modal-form-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .modal-field--full {
+    grid-column: span 1;
+  }
+  .modal-dialog {
+    padding: 28px 20px 24px;
+  }
+}
+
+/* =========================================================
+   Hero (Behance-style editorial concept)
+   ========================================================= */
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  padding-top: calc(var(--nav-h) + 16px);
+  background: radial-gradient(ellipse at 50% 30%, #d2e2f2 0%, #b9cee8 48%, #9cbad9 90%);
+}
+
+.kinetic-grid-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.kinetic-grid-container canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+}
+
+/* Subtle textured background matching the Behance reference */
+.hero-texture {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.055;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.7'/></svg>");
+}
+
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(ellipse at 50% 28%, rgba(46, 102, 196, 0.08), transparent 70%);
+}
+
+.hero-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(180deg, transparent 72%, var(--bone) 100%);
+}
+
+.hero-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1560px;
+  margin-inline: auto;
+  height: calc(100svh - var(--nav-h) - 20px);
+  min-height: 640px;
+  /* Headline geometry, shared by the dot canvas and the credential line so
+     the two can never drift apart when a breakpoint moves one of them. */
+  --hero-head-top: clamp(7%, 10vh, 13%);
+  --hero-stage-h: clamp(110px, 19vh, 240px);
+}
+
+/* Giant BOLD display headline filling viewport width behind doctor */
+.hero-headline-container {
+  position: absolute;
+  top: var(--hero-head-top);
+  left: 0;
+  transform: none;
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  padding-inline: 0;
+  box-sizing: border-box;
+}
+
+/* Visually hidden, still read by screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Halftone headline stage — full-bleed canvas with a hair of side margin */
+.hero-particle-stage {
+  width: 100%;
+  height: var(--hero-stage-h);
+  padding-inline: clamp(10px, 1.6vw, 24px);
+}
+
+.hero-particle-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  cursor: default;
+}
+
+/* Credential line — sits under the headline band, over the cut-out */
+.hero-credential-sub {
+  position: absolute;
+  /* Directly under the headline band, and above the cut-out: the headline is
+     meant to tuck behind the doctor, this line is not. */
+  top: calc(var(--hero-head-top) + var(--hero-stage-h) + 10px);
+  right: clamp(16px, 3.5vw, 64px);
+  z-index: 3;
+  font-family: var(--sans);
+  font-size: clamp(12px, 1.2vw, 16px);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #143352;
+  text-transform: none;
+  animation: fadeIn 1.2s var(--ease) 0.35s both;
+}
+
+/* Doctor centered cut-out stage — completely transparent background */
+.hero-doctor-stage {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: 100%;
+  max-width: 1060px;
+  height: 94%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  background: transparent;
+}
+
+.hero-doctor-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform: none;
+  background: transparent;
+}
+
+.hero-doctor-img {
+  width: auto;
+  height: 100%;
+  max-height: 94svh;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  background: transparent;
+  -webkit-mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
+  animation: heroDrFade 1.4s var(--ease) 0.25s both;
+}
+
+/* Bottom Bar: CTA on bottom-left, Stats on bottom-right */
+.hero-bottom-bar {
+  position: absolute;
+  bottom: 28px;
+  left: clamp(24px, 4.5vw, 64px);
+  right: clamp(24px, 4.5vw, 64px);
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.hero-bottom-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* Small clinic note beside the CTA, fills the bottom-left corner */
+.hero-corner-note {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border-left: 2px solid var(--accent);
+  padding-left: 14px;
+}
+
+.hero-corner-note strong {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+}
+
+.hero-corner-note span {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 720px) {
+  .hero-corner-note {
+    display: none;
+  }
+}
+
+/* Matches the navbar Book Appointment button: outline, 8px radius,
+   fills with ink on hover. */
+.hero-book-btn {
+  gap: 6px;
+  padding: 10px 20px;
+  border: 1.5px solid rgba(12, 31, 51, 0.35);
+  border-radius: 8px;
+  background: transparent;
+  color: #0c1f33;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  box-shadow: none;
+}
+
+.hero-book-btn:hover {
+  background: #0c1f33;
+  color: #ffffff;
+  border-color: #0c1f33;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(12, 31, 51, 0.15);
+}
+
+.hero-book-btn .arrow {
+  font-size: 12px;
+  transition: transform 0.2s ease;
+}
+
+.hero-book-btn:hover .arrow {
+  transform: translateX(2px);
+}
+
+.hero-bottom-stats {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(28px, 4vw, 60px);
+}
+
+.hero-stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hero-stat-item strong {
+  font-family: var(--sans);
+  font-size: clamp(2.4rem, 4vw, 3.8rem);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.hero-stat-item span {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+@keyframes heroDrFade {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* =========================================================
+   Responsive — navigation & hero only.
+   All section styles below the hero live in app/arden.css
+   (Dr. Arden Webflow design system).
+   ========================================================= */
+
+@media (max-width: 1180px) {
+  .nav-phone {
+    display: none;
+  }
+
+  .nav-links {
+    gap: 22px;
+  }
+}
+
+@media (max-width: 900px) {
+  .wrap {
+    width: calc(100% - 48px);
+  }
+
+  .nav {
+    top: 12px;
+    width: calc(100% - 24px);
+    height: 56px;
+  }
+
+  .nav-inner {
+    padding-inline: 14px;
+  }
+
+  /* Fullscreen drawer */
+  .nav.is-open {
+    top: 0;
+    width: 100%;
+    height: 100svh;
+    border-radius: 0;
+    background: var(--forest);
+    border-color: transparent;
+    box-shadow: none;
+    align-items: flex-start;
+  }
+
+  /* Keep the bar itself pinned at the top of the open drawer */
+  .nav.is-open .nav-inner {
+    height: 56px;
+    flex: none;
+  }
+
+  .nav.is-open .brand-logo-img {
+    filter: brightness(0) invert(1);
+  }
+
+  .nav.is-open .nav-toggle span {
+    background: var(--bone);
+  }
+
+  .mobile-menu {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Hamburger takes over below 900px */
+  .nav-links {
+    display: none;
+  }
+
+  .nav-cta-btn {
+    display: none;
+  }
+
+  .nav-toggle {
+    display: block;
+  }
+
+  .brand-logo-img {
+    height: 30px;
+    max-width: 190px;
+  }
+}
+
+@media (max-width: 720px) {
+  .wrap {
+    width: calc(100% - 32px);
+  }
+
+  .nav {
+    top: 10px;
+    width: calc(100% - 20px);
+    height: 52px;
+  }
+
+  .nav.is-open .nav-inner {
+    height: 52px;
+  }
+
+  .nav-inner {
+    width: 100%;
+    padding-inline: 12px;
+  }
+
+  .brand-logo-img {
+    height: 28px;
+    max-width: 160px;
+  }
+
+  .hero {
+    padding-top: calc(var(--nav-h) + 16px);
+  }
+
+  /* The three stacked headline lines need a taller band on phones. */
+  .hero-wrap {
+    --hero-stage-h: clamp(240px, 34vh, 330px);
+  }
+
+  /* Above the cut-out, not on top of it: sits in the gap between the nav and
+     the top of the doctor's head. */
+  .hero-credential-sub {
+    top: calc(var(--hero-head-top) - 30px);
+    left: 0;
+    right: 0;
+    text-align: center;
+    z-index: 1;
+  }
+
+  .hero-doctor-stage {
+    max-width: 340px;
+    height: 88%;
+  }
+
+  .hero-bottom-stats {
+    gap: 24px;
+  }
+
+  .hero-stat-item strong {
+    font-size: 2.2rem;
+  }
+}
+/* =========================================================
+   MOBILE PASS — hero, navigation, booking modal
+   ========================================================= */
+
+/* Sits high on small screens, with just enough room above it for the
+   credential line to clear the doctor's head. */
+@media (max-width: 900px) {
+  .hero-wrap {
+    --hero-head-top: clamp(32px, 4.8vh, 46px);
+  }
+}
+
+@media (max-width: 720px) {
+  /* Bottom bar stacks on a phone: the two counters sit directly above the
+     CTA, both flush left, instead of sharing one row with it. */
+  .hero-bottom-bar {
+    bottom: 18px;
+    left: 16px;
+    right: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .hero-bottom-left {
+    order: 2;
+    gap: 0;
+    min-width: 0;
+  }
+
+  .hero-book-btn {
+    padding: 10px 16px;
+    min-height: 44px;
+    font-size: 13px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .hero-bottom-stats {
+    order: 1;
+    gap: 26px;
+    flex: none;
+    align-items: flex-start;
+  }
+
+  .hero-stat-item strong {
+    font-size: 26px;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-stat-item span {
+    font-size: 10px;
+    line-height: 1.25;
+    max-width: 84px;
+    white-space: normal;
+  }
+
+  /* Inputs smaller than 16px make iOS zoom into the form on focus. */
+  .modal-field input,
+  .modal-field select,
+  .modal-field textarea {
+    font-size: 16px;
+  }
+
+  .modal-close {
+    top: 12px;
+    right: 12px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .modal-actions .btn {
+    width: 100%;
+    padding: 16px 18px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .hero-stat-item strong {
+    font-size: 22px;
+  }
+
+  .hero-book-btn {
+    padding: 9px 14px;
+    font-size: 12.5px;
+  }
+}

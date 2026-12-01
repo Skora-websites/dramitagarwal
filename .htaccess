@@ -1,0 +1,89 @@
+# ============================================================
+# Noida Orthopaedic Clinic — Apache configuration
+# Used when the site is served by Apache. A Next.js server (next start)
+# does not read this file; keep the two deployment paths aligned.
+# ============================================================
+
+Options -MultiViews
+DirectoryIndex index.html
+
+# ---- Canonical URL -----------------------------------------
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1. Force HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # 2. Choose one host (uncomment and set the preferred domain)
+  # RewriteCond %{HTTP_HOST} ^www\.noidaorthopedicclinic\.com$ [NC]
+  # RewriteRule ^ https://noidaorthopedicclinic.com%{REQUEST_URI} [R=301,L]
+
+  # 3. Serve real files and directories untouched
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+</IfModule>
+
+# ---- Compression -------------------------------------------
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml
+  AddOutputFilterByType DEFLATE application/javascript application/json
+  AddOutputFilterByType DEFLATE application/xml image/svg+xml
+</IfModule>
+
+# ---- Caching -----------------------------------------------
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 month"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/plain "access plus 1 day"
+  ExpiresByType application/xml "access plus 1 day"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/avif "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+# ---- MIME types --------------------------------------------
+
+<IfModule mod_mime.c>
+  AddType image/avif .avif
+  AddType image/webp .webp
+  AddType font/woff2 .woff2
+  AddType text/plain .txt
+</IfModule>
+
+# ---- Security headers --------------------------------------
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+
+  # Never let source maps or build configs be indexed
+  <FilesMatch "\.(map|json)$">
+    Header always set X-Robots-Tag "noindex"
+  </FilesMatch>
+</IfModule>
+
+# ---- Protect sensitive files -------------------------------
+
+<FilesMatch "^\.ht">
+  Require all denied
+</FilesMatch>
+
+<FilesMatch "^(package(-lock)?\.json|tsconfig\.json|next\.config\..*)$">
+  Require all denied
+</FilesMatch>
+
+ErrorDocument 404 /404.html
