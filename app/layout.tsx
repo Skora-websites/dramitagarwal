@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo_Black, Manrope } from "next/font/google";
+import { Archivo_Black } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import FooterHalftone from "@/components/FooterHalftone";
 import { CtaBand } from "@/components/ui/cta-band";
@@ -8,13 +8,6 @@ import { clinic } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 import "./arden.css";
-
-const manrope = Manrope({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-manrope",
-  display: "swap",
-});
 
 const archivoBlack = Archivo_Black({
   subsets: ["latin"],
@@ -132,7 +125,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={`${manrope.variable} ${archivoBlack.variable}`}>
+    <html lang="en-IN" className={archivoBlack.variable}>
       <body>
         <a className="skip-link" href="#main">
           Skip to content

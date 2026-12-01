@@ -1,0 +1,209 @@
+/* Squeeze carousel — ported from the shadcn/21st.dev version to plain CSS so
+   it sits inside this project's design system instead of pulling in Tailwind.
+   Class names are all `sq-` prefixed to stay out of arden.css's way. */
+
+.sq-root {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  /* container for the breakpoints below: they read the carousel's own width */
+  container-type: inline-size;
+  font-family: var(--_typography---font-family--primary-font, var(--sans));
+}
+
+/* ---- controls ---------------------------------------------------------- */
+
+.sq-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.sq-arrow {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--sq-fill);
+  color: var(--sq-on-fill);
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.sq-arrow:hover {
+  opacity: 0.85;
+}
+
+.sq-arrow:focus-visible {
+  outline: 2px solid var(--sq-fill);
+  outline-offset: 2px;
+}
+
+/* ---- strip ------------------------------------------------------------- */
+
+.sq-viewport {
+  width: 100%;
+  overflow: hidden;
+  height: var(--sq-h);
+}
+
+.sq-strip {
+  display: flex;
+  height: 100%;
+  width: max-content;
+}
+
+.sq-panel {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--sq-muted);
+  outline: none;
+}
+
+.sq-panel:focus-visible {
+  outline: 2px solid var(--sq-fill);
+  outline-offset: 2px;
+}
+
+/* The picture is drawn at a fixed 16:9 block and centred, never at the width of
+   its card, so it keeps one scale however narrow the card gets. */
+.sq-picture {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  overflow: hidden;
+}
+
+.sq-picture-img {
+  object-fit: cover;
+}
+
+.sq-overlay {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 16px;
+  padding-top: 64px;
+  background-image: linear-gradient(to top, rgb(0 0 0 / 0.55), transparent);
+}
+
+@container (min-width: 32rem) {
+  .sq-overlay {
+    padding: 24px;
+    padding-top: 80px;
+  }
+}
+
+/* ---- copy under the strip --------------------------------------------- */
+
+.sq-copy {
+  margin-top: 24px;
+  display: grid;
+}
+
+@container (min-width: 36rem) {
+  .sq-copy {
+    margin-top: 28px;
+  }
+}
+
+.sq-slide {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@container (min-width: 36rem) {
+  .sq-slide {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 40px;
+  }
+}
+
+.sq-text {
+  margin: 0;
+  max-width: 46rem;
+  font-size: 15px;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+@container (min-width: 32rem) {
+  .sq-text {
+    font-size: 17px;
+  }
+}
+
+.sq-text .sq-slide-title {
+  color: var(--text-color--text-color-01, var(--ink));
+}
+
+.sq-text .sq-slide-desc {
+  color: var(--text-color--text-color-02, var(--ink-soft));
+}
+
+/* ---- action button ---------------------------------------------------- */
+
+.sq-action {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--sq-fill);
+  color: var(--sq-on-fill);
+  padding: 10px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.2s ease;
+}
+
+.sq-action:hover {
+  opacity: 0.85;
+}
+
+.sq-action:focus-visible {
+  outline: 2px solid var(--sq-fill);
+  outline-offset: 2px;
+}
+
+.sq-action svg {
+  transition: transform 0.2s ease;
+}
+
+.sq-action:hover svg {
+  transform: translateX(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sq-action svg {
+    transition: none;
+  }
+}

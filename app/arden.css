@@ -237,19 +237,20 @@ body {
 }
 
 h1 {
-  font-family: var(--_typography---font-family--primary-font);
+  font-family: var(--display);
   font-size: var(--_typography---heading-style-h1--h1-font-size);
   line-height: var(--_typography---heading-style-h1--h1-line-height);
-  font-weight: var(--_typography---font-weight--font-weight-500);
+  font-weight: 400;
   letter-spacing: var(--_typography---heading-style-h1--h1-letter-spacing);
   margin-top: 0;
   margin-bottom: 0;
 }
 
 h2 {
+  font-family: var(--display);
   font-size: var(--_typography---heading-style-h2--h2-font-size);
   line-height: var(--_typography---heading-style-h2--h2-line-height);
-  font-weight: var(--_typography---font-weight--font-weight-500);
+  font-weight: 400;
   margin-top: 0;
   margin-bottom: 0;
 }
@@ -1904,11 +1905,11 @@ strong {
 
 .blog-hero-title {
   margin: 22px 0 0;
-  font-family: var(--_typography---font-family--primary-font);
+  font-family: var(--display);
   font-size: clamp(2.6rem, 5.4vw, 4.6rem);
   line-height: 1.06;
   letter-spacing: -0.03em;
-  font-weight: 600;
+  font-weight: 400;
   color: #0c1f33;
   animation: fadeIn 1.2s var(--ease) 0.15s both;
 }
@@ -2604,9 +2605,9 @@ html {
 .about2-headline-block h2 {
   margin: 20px 0 0;
   max-width: 24ch;
-  font-family: var(--_typography---font-family--primary-font);
+  font-family: var(--display);
   font-size: clamp(2rem, 4.2vw, 3.4rem);
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.08;
   letter-spacing: -0.02em;
   color: #0c1f33;
@@ -2863,9 +2864,9 @@ html {
 
 .blog-article-title {
   margin: 18px 0 0;
-  font-family: var(--_typography---font-family--primary-font);
+  font-family: var(--display);
   font-size: clamp(1.9rem, 4vw, 3rem);
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.12;
   letter-spacing: -0.02em;
   color: #0c1f33;
@@ -2910,9 +2911,9 @@ html {
 }
 
 .blog-article-section h2 {
-  font-family: var(--_typography---font-family--primary-font);
+  font-family: var(--display);
   font-size: clamp(1.3rem, 2.2vw, 1.6rem);
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: -0.01em;
   color: #0c1f33;
   margin: 0 0 14px;
@@ -3032,9 +3033,9 @@ html {
 }
 
 .blog-related-head h2 {
-  font-family: var(--_typography---font-family--primary-font);
+  font-family: var(--display);
   font-size: clamp(1.5rem, 2.6vw, 2rem);
-  font-weight: 700;
+  font-weight: 400;
   color: #0c1f33;
   margin: 0;
 }
@@ -3973,8 +3974,6 @@ a.cta-band-contact-item:hover {
    ============================================================ */
 
 .gallery-section {
-  --gallery-h: clamp(240px, 32vw, 430px);
-  --gallery-gap: 12px;
   background: #dbe7f6;
   padding: clamp(64px, 8vw, 116px) 0 clamp(24px, 3vw, 40px);
 }
@@ -4004,194 +4003,6 @@ a.cta-band-contact-item:hover {
   line-height: 1.06;
   letter-spacing: -0.02em;
   color: var(--ink);
-}
-
-.gallery-bar {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-.gallery-arrow {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 1px solid rgba(12, 31, 51, 0.1);
-  border-radius: 10px;
-  background: #ffffff;
-  color: var(--ink);
-  box-shadow: 0 12px 26px -20px rgba(12, 31, 51, 0.55);
-  cursor: pointer;
-  transition:
-    background 0.3s var(--ease),
-    color 0.3s var(--ease),
-    transform 0.3s var(--ease);
-}
-
-.gallery-arrow:hover {
-  background: var(--ink);
-  color: #f2f7ff;
-  transform: translateY(-1px);
-}
-
-.gallery-arrow-icon {
-  width: 18px;
-  height: 18px;
-}
-
-.gallery-track {
-  display: flex;
-  align-items: stretch;
-  height: var(--gallery-h);
-  overflow: hidden;
-}
-
-.gallery-slide {
-  position: relative;
-  flex: 0 0 auto;
-  height: 100%;
-  width: 100%;
-  margin-right: var(--gallery-gap);
-  padding: 0;
-  border: 0;
-  border-radius: 14px;
-  overflow: hidden;
-  background: #cfdcec;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  transition:
-    width 0.85s var(--ease),
-    opacity 0.5s var(--ease),
-    margin-right 0.45s var(--ease);
-}
-
-.gallery-image {
-  object-fit: cover;
-  object-position: center;
-}
-
-.gallery-slide::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(
-    to top,
-    rgba(4, 12, 22, 0.52) 0%,
-    rgba(4, 12, 22, 0) 44%
-  );
-  transition: opacity 0.5s var(--ease);
-}
-
-.gallery-slide.is-d0::after {
-  opacity: 1;
-}
-
-.gallery-caption {
-  position: absolute;
-  left: clamp(14px, 1.6vw, 22px);
-  bottom: clamp(14px, 1.6vw, 22px);
-  z-index: 2;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: #ffffff;
-  white-space: nowrap;
-  text-shadow: 0 1px 14px rgba(4, 12, 22, 0.55);
-  opacity: 0;
-  transform: translateY(6px);
-  pointer-events: none;
-  transition:
-    opacity 0.5s var(--ease) 0.12s,
-    transform 0.5s var(--ease) 0.12s;
-}
-
-.gallery-slide.is-d0 .gallery-caption {
-  opacity: 1;
-  transform: none;
-}
-
-/* Width by distance from the active slide: each step narrower than the last. */
-.gallery-slide.is-d0 {
-  width: 61.5%;
-}
-
-.gallery-slide.is-d1 {
-  width: 14.4%;
-}
-
-.gallery-slide.is-d2 {
-  width: 7.6%;
-}
-
-.gallery-slide.is-d3 {
-  width: 3.2%;
-}
-
-.gallery-slide.is-d4 {
-  width: 2.2%;
-}
-
-.gallery-slide.is-d5 {
-  width: 1.5%;
-}
-
-.gallery-slide.is-d6 {
-  width: 1.1%;
-}
-
-/* Slides behind the active one collapse, so the active stays flush left.
-   The extra class keeps this above the width rules in the breakpoints. */
-.gallery-track .gallery-slide.is-hidden {
-  width: 0;
-  margin-right: 0;
-  border-radius: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
-@media (max-width: 991px) {
-  .gallery-section {
-    --gallery-h: clamp(220px, 44vw, 330px);
-    --gallery-gap: 10px;
-  }
-
-  .gallery-slide.is-d0 {
-    width: 72%;
-  }
-
-  .gallery-slide.is-d1 {
-    width: 17%;
-  }
-
-  .gallery-slide.is-d2 {
-    width: 4.5%;
-  }
-
-  .gallery-slide.is-d3 {
-    width: 2.2%;
-  }
-
-  .gallery-slide.is-d4 {
-    width: 1.4%;
-  }
-
-  .gallery-slide.is-d5 {
-    width: 1%;
-  }
-
-  .gallery-slide.is-d6 {
-    width: 0.8%;
-  }
-
-  .gallery-caption {
-    font-size: 13px;
-  }
 }
 
 /* ============================================================

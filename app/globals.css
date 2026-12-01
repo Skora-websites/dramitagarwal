@@ -20,7 +20,7 @@
   --line: rgba(12, 31, 51, 0.12);
   --line-light: rgba(245, 249, 253, 0.16);
   --serif: var(--sans);
-  --sans: var(--font-manrope), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --display: var(--font-archivo), "Archivo Black", "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -124,8 +124,8 @@ section[id] {
 
 .h2 {
   margin: 0;
-  font-family: var(--serif);
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 400;
   font-size: clamp(2.2rem, 4.2vw, 3.9rem);
   line-height: 1.06;
   letter-spacing: -0.03em;

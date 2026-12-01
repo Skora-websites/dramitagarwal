@@ -1,29 +1,20 @@
-"use client";
-
-import { useState } from "react";
-import Image from "next/image";
 import { galleryItems } from "@/lib/content";
-import { ArrowLeftIcon, ArrowRightIcon } from "./icons";
+import {
+  SqueezeCarousel,
+  type SqueezeSlide,
+} from "@/components/ui/carousel-squeeze";
 
-/**
- * Squeeze carousel: one active landscape slide holds most of the track, the
- * following slides sit to its right as narrowing strips, and every slide keeps
- * a single row. Moving through the gallery only changes each slide's width, so
- * the track never reorders and the squeeze is one continuous transition.
- */
+/** The gallery as the squeeze carousel wants it: caption up top, photo around. */
+const slides: SqueezeSlide[] = galleryItems.map((item) => ({
+  id: item.image,
+  title: item.caption,
+  image: item.image,
+  imageAlt: item.alt,
+}));
+
 export default function GallerySection() {
-  const [active, setActive] = useState(0);
-  const count = galleryItems.length;
-
-  const go = (direction: number) =>
-    setActive((current) => (current + direction + count) % count);
-
   return (
-    <section
-      className="gallery-section"
-      id="gallery"
-      aria-label="Clinic gallery"
-    >
+    <section className="gallery-section" id="gallery" aria-label="Clinic gallery">
       <div className="container">
         <div className="page-vertical-padding">
           <div className="gallery-head">
@@ -31,61 +22,18 @@ export default function GallerySection() {
               <div className="gallery-label">Gallery</div>
               <h2 className="gallery-heading">Inside the clinic</h2>
             </div>
-
-            <div className="gallery-bar">
-              <button
-                type="button"
-                className="gallery-arrow"
-                onClick={() => go(-1)}
-                aria-label="Previous image"
-              >
-                <ArrowLeftIcon className="gallery-arrow-icon" />
-              </button>
-              <button
-                type="button"
-                className="gallery-arrow"
-                onClick={() => go(1)}
-                aria-label="Next image"
-              >
-                <ArrowRightIcon className="gallery-arrow-icon" />
-              </button>
-            </div>
           </div>
 
-          <div className="gallery-track">
-            {galleryItems.map((item, i) => {
-              const distance = i - active;
-              const isActive = distance === 0;
-              const isHidden = distance < 0;
-              const tier = Math.min(Math.max(distance, 0), 6);
-
-              return (
-                <button
-                  type="button"
-                  key={item.image}
-                  className={`gallery-slide is-d${tier}${isHidden ? " is-hidden" : ""}`}
-                  onClick={() => setActive(i)}
-                  tabIndex={isHidden ? -1 : 0}
-                  aria-hidden={isHidden || undefined}
-                  aria-label={item.caption}
-                  aria-current={isActive ? "true" : undefined}
-                >
-                  <Image
-                    src={item.image}
-                    alt={item.alt}
-                    fill
-                    sizes={
-                      isActive
-                        ? "(max-width: 991px) 78vw, 62vw"
-                        : "(max-width: 991px) 18vw, 15vw"
-                    }
-                    className="gallery-image"
-                  />
-                  <span className="gallery-caption">{item.caption}</span>
-                </button>
-              );
-            })}
-          </div>
+          <SqueezeCarousel
+            slides={slides}
+            label="Clinic gallery"
+            height="clamp(160px, 40cqi, 420px)"
+            gap={16}
+            slatGap={8}
+            slatWidth={10}
+            radius={16}
+            duration={1000}
+          />
         </div>
       </div>
     </section>
