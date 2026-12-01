@@ -23,7 +23,7 @@ The design fuses two aesthetic references:
 
 - **Framework**: Next.js 16 (App Router, Turbopack, React 19, TypeScript).
 - **Styling**: Pure CSS design system in [app/globals.css](file:///d:/Skora%20Websites/dramitaggarwal/app/globals.css) using CSS Custom Properties (`:root`). **Tailwind CSS is NOT used in this project.**
-- **Typography**: Single font family: **Manrope** (`var(--font-manrope)` via `next/font/google`).
+- **Typography**: Two families, both via `next/font/google` — **Manrope** (`var(--font-manrope)`) for all body/UI text and **Archivo Black** (`var(--font-archivo)`) for display headings (section titles, hero canvas, footer wordmark). `--serif` is an alias of `--sans`; no local font files are shipped.
 - **Images**: `next/image` with WebP/AVIF automatic optimization.
 - **Development Server**: Runs on port `3010` (`http://localhost:3010` or `http://127.0.0.1:3010`). Note: port 3000 is occupied by another local project on the machine.
 - **Dev Origin Whitelist**: `next.config.ts` includes `allowedDevOrigins: ["localhost", "127.0.0.1", "192.168.1.14"]`.
@@ -55,6 +55,7 @@ The design fuses two aesthetic references:
 - Triggered by: Navbar button, Hero bottom-bar button, and Mobile drawer button.
 
 ### C. Hero Section ([components/Hero.tsx](file:///d:/Skora%20Websites/dramitaggarwal/components/Hero.tsx))
+- **Section backdrops (Specialized field / Patient stories)**: `GradientNoise` is a static layer set — two radial-gradient spots, a dot grid, a baked grain tile (`public/images/grain.png`, 128×128, alpha 18, tiled at 128px) and a vignette. No canvas, no `requestAnimationFrame`, no client JS (the old animated grain was removed for mobile frame cost).
 - **Kinetic Grid Background**: SatoriUI interactive canvas grid ([components/ui/kinetic-grid.tsx](file:///d:/Skora%20Websites/dramitaggarwal/components/ui/kinetic-grid.tsx)) with cursor proximity warp, bell falloff, and click ripples. Transparent canvas with site teal strokes (`rgba(14, 35, 34, 0.11)` base, `rgba(43, 113, 111, 0.55)` active).
 - **Backdrop Gradient**: Rich, darker medical sage/slate radial gradient:
   `radial-gradient(ellipse at 50% 30%, #a2c4be 0%, #8db2ac 48%, #769e97 90%)`

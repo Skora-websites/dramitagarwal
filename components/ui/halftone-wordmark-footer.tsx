@@ -93,8 +93,10 @@ const DEFAULT_COLUMNS: FooterColumn[] = [
   { title: "Contact", links: [{ label: "hello@halden.co" }, { label: "+47 22 00 41 00" }] },
 ]
 
-const SANS_STACK = '"Inter Tight", "Inter Variable", "Inter", "Helvetica Neue", Arial, system-ui, sans-serif'
-const MONO_STACK = '"JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace'
+// Fallbacks only: the host resolves the real next/font families at runtime
+// (canvas font strings cannot read CSS variables).
+const SANS_STACK = '"Helvetica Neue", Helvetica, Arial, sans-serif'
+const MONO_STACK = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace'
 
 // #region halftone
 // Pure helpers, lifted out and executed by tests/halftone-wordmark-footer.test.mjs.

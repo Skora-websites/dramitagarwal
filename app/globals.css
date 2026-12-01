@@ -19,9 +19,10 @@
   --gold-2: var(--accent-2);
   --line: rgba(12, 31, 51, 0.12);
   --line-light: rgba(245, 249, 253, 0.16);
-  --serif: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --serif: var(--sans);
+  --sans: var(--font-manrope), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --display: var(--font-archivo), "Archivo Black", "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --nav-h: 64px;
   --radius: 22px;

@@ -81,19 +81,26 @@ const SOCIALS = [
   },
 ];
 
+const SANS_FALLBACK = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+
 export default function FooterHalftone() {
-  // Resolve the next/font Archivo Black family name at runtime — canvas
-  // font strings can't use CSS variables directly.
-  const [family, setFamily] = useState(
-    '"Helvetica Neue", Helvetica, Arial, sans-serif',
-  );
+  // Resolve the next/font family names at runtime — canvas font strings can't
+  // use CSS variables directly. Display type = Archivo Black, everything else
+  // (tiny footer labels included) = Manrope.
+  const [family, setFamily] = useState(SANS_FALLBACK);
+  const [labelFamily, setLabelFamily] = useState(SANS_FALLBACK);
 
   useEffect(() => {
-    const v = getComputedStyle(document.documentElement)
-      .getPropertyValue("--font-archivo")
-      .trim();
-    if (v) {
-      setFamily(`${v}, "Archivo Black", "Helvetica Neue", Arial, sans-serif`);
+    const styles = getComputedStyle(document.documentElement);
+
+    const display = styles.getPropertyValue("--font-archivo").trim();
+    if (display) {
+      setFamily(`${display}, "Archivo Black", "Helvetica Neue", Arial, sans-serif`);
+    }
+
+    const body = styles.getPropertyValue("--font-manrope").trim();
+    if (body) {
+      setLabelFamily(`${body}, ${SANS_FALLBACK}`);
     }
   }, []);
 
@@ -107,7 +114,7 @@ export default function FooterHalftone() {
       palette={{ background: "#0a2540", ink: "#edf3fa", warm: "#f2a65a" }}
       fontFamily={family}
       fontWeight={400}
-      monoFamily='"Helvetica Neue", Helvetica, Arial, sans-serif'
+      monoFamily={labelFamily}
       height="clamp(380px, 62vh, 520px)"
     />
   );
