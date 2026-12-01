@@ -135,6 +135,11 @@ export type SqueezeCarouselProps = {
   accentForeground?: string;
   /** What a screen reader calls the carousel. Default `"Featured"`. */
   label?: string;
+  /**
+   * Below this container width the row stops squeezing and becomes a plain
+   * one-slide carousel. Default `640`.
+   */
+  simpleBelow?: number;
   /** Extra classes for a single panel. */
   panelClassName?: string;
 } & Omit<ComponentProps<"div">, "onSelect">;
@@ -161,6 +166,7 @@ export function SqueezeCarousel({
   accent = "var(--sq-accent, var(--forest, #0a2540))",
   accentForeground = "var(--sq-accent-foreground, #f5f9fd)",
   label = "Featured",
+  simpleBelow = 640,
   panelClassName,
   className,
   style,
@@ -179,6 +185,26 @@ export function SqueezeCarousel({
   const ids = useId();
   const seed = useRef(0);
   const strip = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+
+  /* --- narrow containers ------------------------------------------------ */
+
+  // On a phone the share maths has nothing left to give: the open card eats the
+  // whole row and the columns beside it collapse to zero. Below `simpleBelow`
+  // the row becomes an ordinary carousel — one full slide, slid across with the
+  // same easing — which is what a thumb expects anyway.
+  const [narrow, setNarrow] = useState(false);
+
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const measure = () => setNarrow(el.clientWidth < simpleBelow);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [simpleBelow]);
 
   /* --- the strip -------------------------------------------------------- */
 
@@ -206,6 +232,16 @@ export function SqueezeCarousel({
 
   const open = cards[-column]?.slide ?? defaultIndex;
   const timers = useRef<number[]>([]);
+
+  // The one slide on show: from the strip when the row squeezes, from a plain
+  // index when it does not.
+  const [simpleIndex, setSimpleIndex] = useState(defaultIndex);
+  const active = narrow ? simpleIndex : open;
+
+  const stepSimple = useCallback(
+    (by: number) => setSimpleIndex((i) => clamp(i + by, 0, count - 1)),
+    [count],
+  );
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -288,9 +324,9 @@ export function SqueezeCarousel({
   );
 
   useEffect(() => {
-    onIndexChange?.(open);
+    onIndexChange?.(active);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [active]);
 
   /* --- autoplay --------------------------------------------------------- */
 
@@ -298,9 +334,12 @@ export function SqueezeCarousel({
 
   useEffect(() => {
     if (!autoplay || paused || reduced || count < 2) return;
-    const timer = window.setTimeout(() => step(1), interval);
+    const timer = window.setTimeout(
+      () => (narrow ? setSimpleIndex((i) => (i + 1) % count) : step(1)),
+      interval,
+    );
     return () => clearTimeout(timer);
-  }, [autoplay, paused, reduced, count, open, interval, step]);
+  }, [autoplay, paused, reduced, count, active, interval, step, narrow]);
 
   /* --- keyboard --------------------------------------------------------- */
 
@@ -312,7 +351,8 @@ export function SqueezeCarousel({
     const by = moves[event.key];
     if (by === undefined) return;
     event.preventDefault();
-    step(by);
+    if (narrow) stepSimple(by);
+    else step(by);
   };
 
   if (!count) return null;
@@ -337,7 +377,9 @@ export function SqueezeCarousel({
   };
 
   const vars = {
-    "--sq-h": size(height),
+    // A single full-width slide reads better at roughly 4:3 than the short
+    // strip height that suits the squeezed row.
+    "--sq-h": narrow ? "clamp(200px, 72cqi, 420px)" : size(height),
     "--sq-gap": size(gap),
     "--sq-slat-gap": size(slatGap),
     "--sq-radius": size(radius),
@@ -357,7 +399,8 @@ export function SqueezeCarousel({
 
   return (
     <div
-      className={cn("sq-root", className)}
+      ref={root}
+      className={cn("sq-root", narrow && "sq-root--single", className)}
       // The breakpoints and widths below read the width this carousel is
       // given, not the width of the window.
       style={{ ...vars, ...style }}
@@ -372,11 +415,65 @@ export function SqueezeCarousel({
     >
       {controls && count > 1 && (
         <div className="sq-controls">
-          <Arrow back label="Previous" onClick={() => step(-1)} />
-          <Arrow label="Next" onClick={() => step(1)} />
+          <Arrow
+            back
+            label="Previous"
+            disabled={narrow && simpleIndex === 0}
+            onClick={() => (narrow ? stepSimple(-1) : step(-1))}
+          />
+          <Arrow
+            label="Next"
+            disabled={narrow && simpleIndex === count - 1}
+            onClick={() => (narrow ? stepSimple(1) : step(1))}
+          />
         </div>
       )}
 
+      {narrow ? (
+        <div className="sq-viewport">
+          <div
+            role="tablist"
+            aria-label={label}
+            aria-orientation="horizontal"
+            onKeyDown={onKeyDown}
+            className="sq-strip sq-strip--single"
+            style={{
+              transform: `translateX(calc(${-simpleIndex} * 100%))`,
+              transition: `transform var(--sq-ms) var(--sq-ease)`,
+            }}
+          >
+            {slides.map((slide, i) => (
+              <button
+                key={slide.id ?? i}
+                type="button"
+                role="tab"
+                id={`${ids}-tab-one-${i}`}
+                aria-selected={i === simpleIndex}
+                aria-controls={`${ids}-panel`}
+                aria-label={slide.title}
+                tabIndex={i === simpleIndex ? 0 : -1}
+                onClick={() => setSimpleIndex(i)}
+                className={cn("sq-panel sq-panel--single", panelClassName)}
+              >
+                <Picture slide={slide} />
+
+                {slide.overlay && (
+                  <span
+                    aria-hidden="true"
+                    className="sq-overlay"
+                    style={{
+                      opacity: i === simpleIndex ? 1 : 0,
+                      transition: `opacity var(--sq-ms) var(--sq-ease)`,
+                    }}
+                  >
+                    {slide.overlay}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
       <div className="sq-viewport">
         <div
           ref={strip}
@@ -441,10 +538,11 @@ export function SqueezeCarousel({
           })}
         </div>
       </div>
+      )}
 
       <div id={`${ids}-panel`} role="tabpanel" aria-live="polite" className="sq-copy">
         {slides.map((slide, i) => {
-          const shown = i === open;
+          const shown = i === active;
 
           return (
             <div
@@ -521,14 +619,22 @@ function Picture({ slide }: { slide: SqueezeSlide }) {
 function Arrow({
   back = false,
   label,
+  disabled = false,
   onClick,
 }: {
   back?: boolean;
   label: string;
+  disabled?: boolean;
   onClick: () => void;
 }) {
   return (
-    <button type="button" aria-label={label} onClick={onClick} className="sq-arrow">
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      disabled={disabled}
+      className="sq-arrow"
+    >
       <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
         <path
           d={

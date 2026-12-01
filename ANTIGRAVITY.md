@@ -55,6 +55,7 @@ The design fuses two aesthetic references:
 - Triggered by: Navbar button, Hero bottom-bar button, and Mobile drawer button.
 
 ### C. Hero Section ([components/Hero.tsx](file:///d:/Skora%20Websites/dramitaggarwal/components/Hero.tsx))
+- **Gallery carousel ([components/ui/carousel-squeeze.tsx](file:///d:/Skora%20Websites/dramitaggarwal/components/ui/carousel-squeeze.tsx))**: squeeze row — one 16:9 hero, three shrinking columns and a tail of 10px slats, with hover stretch and a strip that slides and trims. Below a 640px container it switches to a plain one-slide carousel (arrows step and stop at the ends, 4:3-ish slide) using the same easeOutExpo slide. Styled by `carousel-squeeze.css` (`sq-` classes), not Tailwind.
 - **Section backdrops (Specialized field / Patient stories)**: `GradientNoise` is a static layer set — two radial-gradient spots, a dot grid, a baked grain tile (`public/images/grain.png`, 128×128, alpha 18, tiled at 128px) and a vignette. No canvas, no `requestAnimationFrame`, no client JS (the old animated grain was removed for mobile frame cost).
 - **Kinetic Grid Background**: SatoriUI interactive canvas grid ([components/ui/kinetic-grid.tsx](file:///d:/Skora%20Websites/dramitaggarwal/components/ui/kinetic-grid.tsx)) with cursor proximity warp, bell falloff, and click ripples. Transparent canvas with site teal strokes (`rgba(14, 35, 34, 0.11)` base, `rgba(43, 113, 111, 0.55)` active).
 - **Backdrop Gradient**: Rich, darker medical sage/slate radial gradient:
