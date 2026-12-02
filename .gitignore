@@ -15,7 +15,9 @@ npm-debug.log*
 next-env.d.ts
 
 # local tooling / scratch
-tmp-doctor/
+# Supplied/reference photographs that are not part of the site build. The site's
+# own images live in public/images/.
+design-references/
 .tmp-*.log
 artifacts/
 videos/
