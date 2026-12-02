@@ -555,36 +555,6 @@ strong {
   font-weight: var(--_typography---font-weight--font-weight-500);
 }
 
-.case-study-content-block {
-  padding-top: var(--_spacing---padding--padding-12xl);
-  padding-bottom: var(--_spacing---padding--padding-12xl);
-  background-color: var(--background-color--bg-color-03);
-  border-radius: 24px;
-}
-
-.case-study-content-wrapper {
-  grid-row-gap: var(--_spacing---spacing--spacing-10xl);
-  flex-flow: column;
-  display: flex;
-}
-
-.case-study-top-block {
-  grid-row-gap: var(--_spacing---spacing--spacing-xl);
-  flex-flow: column;
-  display: flex;
-}
-
-.case-study-caption {
-  color: var(--text-color--text-color-05);
-  font-size: var(--_typography---label-text-l2--l2-font-size);
-  line-height: var(--_typography---label-text-l2--l2-line-height);
-}
-
-.case-study-title-block {
-  max-width: 759px;
-  color: var(--background-color--color-white);
-}
-
 .home-article-content-wrapper {
   padding-top: var(--_spacing---padding--padding-10xl);
   padding-bottom: var(--_spacing---padding--section-padding-large);
@@ -992,107 +962,6 @@ strong {
   overflow: hidden;
 }
 
-.home-case-study {
-  padding-right: var(--_spacing---padding--padding-xl);
-  padding-left: var(--_spacing---padding--padding-xl);
-}
-
-.case-study-slider-block {
-  margin-top: -128px;
-  overflow: hidden;
-}
-
-.case-study-slider {
-  z-index: 1;
-  background-color: #0000;
-  height: auto;
-  padding-top: 128px;
-}
-
-.case-study-slider-mask {
-  width: 49%;
-  height: auto;
-  overflow: visible;
-}
-
-.case-study-slide {
-  margin-right: var(--_spacing---margin--margin-xl);
-}
-
-.case-study-slider-card {
-  padding: var(--_spacing---padding--padding-xl);
-  grid-row-gap: var(--_spacing---spacing--spacing-xl);
-  border: 1px solid var(--border-color--border-color-02);
-  background-color: var(--background-color--bg-color-04);
-  border-radius: 20px;
-  flex-flow: column;
-  text-decoration: none;
-  display: flex;
-}
-
-.case-study-slider-card-image-block {
-  border-radius: 20px;
-  height: 420px;
-  overflow: hidden;
-}
-
-.case-study-slider-card-image {
-  object-fit: cover;
-  width: 100%;
-  height: 100%;
-}
-
-.case-study-slider-card-content-block {
-  padding: var(--_spacing---padding--padding-4xl-plus);
-  grid-row-gap: var(--_spacing---spacing--spacing-s);
-  background-color: var(--background-color--bg-color-07);
-  border-radius: 20px;
-  flex-flow: column;
-  display: flex;
-}
-
-.case-study-slider-card-date {
-  color: var(--text-color--text-color-05);
-}
-
-.case-study-slider-card-title {
-  color: var(--background-color--color-white);
-  font-size: var(--_typography---heading-style-h6--h6-font-size);
-  line-height: var(--_typography---heading-style-h6--h6-line-height);
-  font-weight: var(--_typography---font-weight--font-weight-500);
-}
-
-.case-study-slide-nav {
-  display: none;
-}
-
-.case-study-arrow {
-  background-color: var(--background-color--bg-color-04);
-  border-radius: 8px;
-  justify-content: center;
-  align-items: center;
-  width: 48px;
-  height: 48px;
-  transition: background-color .2s ease-in-out;
-  display: flex;
-  inset: 0% 0% auto auto;
-}
-
-.case-study-arrow:hover {
-  background-color: var(--background-color--color-white);
-}
-
-.case-study-arrow.left-arrow {
-  right: 64px;
-}
-
-.case-study-slider-arrow-icon {
-  mix-blend-mode: difference;
-  object-fit: cover;
-  width: 24px;
-  height: 24px;
-}
-
 .review-content-block {
   grid-row-gap: var(--_spacing---spacing--spacing-xl);
   flex-flow: column;
@@ -1420,17 +1289,11 @@ strong {
     right: -150px;
   }
 
-  .case-study-slider-block {
-    margin-top: 0;
-  }
+  
 
-  .case-study-slider {
-    padding-top: var(--_spacing---padding--padding-12xl);
-  }
+  
 
-  .case-study-slider-mask {
-    width: 100%;
-  }
+  
 
   .review-large-card {
     grid-row-gap: var(--_spacing---spacing--spacing-5xl);
@@ -1588,15 +1451,9 @@ strong {
     padding: var(--_spacing---padding--padding-xs);
   }
 
-  .case-study-content-block {
-    padding-top: var(--_spacing---padding--padding-xl);
-    padding-bottom: var(--_spacing---padding--padding-xl);
-    border-radius: 20px;
-  }
+  
 
-  .case-study-content-wrapper {
-    grid-row-gap: var(--_spacing---spacing--spacing-5xl);
-  }
+  
 
   .home-article-content-wrapper {
     padding-top: var(--_spacing---padding--section-padding-large);
@@ -1647,19 +1504,11 @@ strong {
     grid-row-gap: var(--_spacing---spacing--spacing-5xl);
   }
 
-  .home-case-study {
-    padding-top: var(--_spacing---padding--section-padding-large);
-    padding-bottom: var(--_spacing---padding--section-padding-large);
-  }
+  
 
-  .case-study-slider-card-image-block {
-    border-radius: 14px;
-    height: 300px;
-  }
+  
 
-  .case-study-slider-card-content-block {
-    padding: var(--_spacing---padding--padding-xl);
-  }
+  
 
   .review-large-card {
     padding: var(--_spacing---padding--padding-3xl) var(--_spacing---padding--padding-m);
@@ -1808,10 +1657,6 @@ strong {
 
 /* --- Layout fixes for adapted content --- */
 .service-card-left-block {
-  position: relative;
-}
-
-.case-study-slider-card-image-block {
   position: relative;
 }
 
@@ -2311,8 +2156,7 @@ strong {
 }
 
 /* --- Parallax images need headroom inside their frames --- */
-.service-card-image-block,
-.case-study-slider-card-image-block {
+.service-card-image-block {
   overflow: hidden;
 }
 
@@ -3142,12 +2986,7 @@ html {
   }
 
   /* ---- Section headings: one consistent mobile scale ---- */
-  .about2-headline-block h2,
-  .home-service-title h2,
-  .case-study-title-block h2,
-  .review-title-block h2,
-  .faq-title h2,
-  .home-article-section-title-block h2 {
+  .about2-headline-block h2, .home-service-title h2, .review-title-block h2, .faq-title h2, .home-article-section-title-block h2 {
     font-size: clamp(28px, 7.4vw, 34px);
     line-height: 1.14;
     letter-spacing: -0.01em;
@@ -3191,14 +3030,12 @@ html {
   }
 
   /* Arrows become real touch targets and sit inside the slide. */
-  .service-card-slider-arrow,
-  .case-study-arrow {
+  .service-card-slider-arrow {
     width: 44px;
     height: 44px;
   }
 
-  .service-card-slider-arrow.left,
-  .case-study-arrow.left-arrow {
+  .service-card-slider-arrow.left {
     left: 4px;
     right: auto;
   }
@@ -3214,18 +3051,11 @@ html {
   }
 
   /* ---- Case studies ---- */
-  .case-study-slider-block {
-    margin-top: 0;
-  }
+  
 
-  .case-study-slider {
-    padding-top: 64px;
-  }
+  
 
-  .case-study-slider-card-title {
-    font-size: 20px;
-    line-height: 1.3;
-  }
+  
 
   /* ---- Articles ---- */
   .home-article-feature-card {
@@ -3308,12 +3138,7 @@ html {
    the text face.
    ============================================================ */
 
-.about2-headline-block h2,
-.home-service-title h2,
-.case-study-title-block h2,
-.review-title-block h2,
-.faq-title h2,
-.home-article-section-title-block h2 {
+.about2-headline-block h2, .home-service-title h2, .review-title-block h2, .faq-title h2, .home-article-section-title-block h2 {
   font-family: var(--display);
   font-weight: 400;
   line-height: 1.06;
@@ -3804,57 +3629,6 @@ a.cta-band-contact-item:hover {
    Case studies — light section (the dark enclosing panel is gone).
    ============================================================ */
 
-.home-case-study {
-  padding-top: clamp(96px, 11vw, 168px);
-  padding-bottom: clamp(96px, 11vw, 168px);
-}
-
-.case-study-content-block {
-  padding-top: 0;
-  padding-bottom: 0;
-  background-color: transparent;
-  border-radius: 0;
-}
-
-.case-study-caption {
-  color: var(--ink-soft);
-}
-
-.case-study-title-block {
-  color: var(--ink);
-}
-
-.case-study-slider-card {
-  background-color: var(--paper);
-  border-color: var(--line);
-  box-shadow: 0 28px 56px -42px rgba(12, 31, 51, 0.4);
-}
-
-.case-study-slider-card-content-block {
-  background-color: var(--bone-2);
-}
-
-.case-study-slider-card-date {
-  color: var(--ink-soft);
-}
-
-.case-study-slider-card-title {
-  color: var(--ink);
-}
-
-.case-study-arrow {
-  background-color: var(--ink);
-  color: #f2f7ff;
-}
-
-.case-study-arrow:hover {
-  background-color: var(--accent);
-}
-
-.case-study-slider-arrow-icon {
-  mix-blend-mode: normal;
-}
-
 /* ============================================================
    FAQ — two-column layout with a plain hairline accordion.
    ============================================================ */
@@ -4197,7 +3971,6 @@ a.cta-band-contact-item:hover {
 .cta-band-action:hover .arrow {
   transform: translate(2px, -2px);
 }
-
 
 /* ---------------------------------------------------------
    Care pathway — horizontal scroll timeline. Replaces the

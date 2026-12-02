@@ -27,6 +27,8 @@ the evidence for them.
 | `node_modules/` (385 MB) | Must preserve | Installed dependencies; reproducible from the lockfile but needed to run or build | Kept |
 | `data/cms/`, `data/home-articles.json`, `public/admin-uploads/` | Must preserve | Runtime CMS content and user uploads (gitignored, but real data) | Kept |
 | `tests/` (`blog/`, `errors/`) and `scripts/{perf,seo,quality}` | Must preserve | Test suites and the documented audit tooling (`measure.mjs`, `height-audit.mjs`, `by-function.mjs`, `profile.mjs`, `check-burn.mjs` are all named in `docs/mobile-performance-plan.md`) | Kept |
+| Dead CSS for the removed case-study section (`app/arden.css`) | Safe to delete | 44 rules + 5 selectors dropped from grouped rules. The component that used them was deleted, and none of the 19 class names appears in the rendered DOM (checked against the live HTML), so the rules could not affect anything | Deleted |
+| `tmp-doctor/buttons-append.css`, `tmp-doctor/premium-append.css` | Safe to delete | Paste-in design experiments: never imported by any file, and their remaining selectors (`.about-main-card`, `.submit-button`, `.case-study-slider-card-image-block`) match no component | Deleted |
 | `tmp-doctor/` (remaining ~16 MB) | Review | Design-study leftovers: reference screenshots (`elias-*.png`, `hero-*.png`, `particle-*.png`, `seam*.png`, `shot*.png`), candidate photos (`about*.jpg`, `banner*.webp`, `ref-blog.jpg`), two unused CSS experiments (`buttons-append.css`, `premium-append.css`) and `remove_bg.py`. Untracked and gitignored, but the photos may be source material the owner supplied, so it is not deleted automatically | Preserved — needs an owner decision |
 | 11 images in `public/images/` | Review | Unreferenced by code, CSS, docs and current CMS data: `clinic.jpg`, `dr-amit-card.jpg`, `dr-amit-hero.jpg`, `dr-amit-real-reference.jpg`, `dr-amit.png` (1 MB), `implant.jpg`, `logo-original.png`, `sports.jpg`, `surgery.jpg`, `stock/consult-tablet.jpg`, `stock/prosthetic-runner.jpg`. **Not safe to delete on reference count alone:** `listImages()` deliberately exposes every file in that folder as the panel's image library, so an editor can select any of them at any time | Preserved — needs an owner decision |
 | `.cloud-attachments/` | Review (keep) | Harness cache of images pasted into prompts; self-ignored by its own `.gitignore`, 393 KB | Preserved |
@@ -34,6 +36,21 @@ the evidence for them.
 | `tests/blog/*.bak` fixtures | N/A | The suite creates `blogs.json.bak` during a run and removes it in `finally`; none present | — |
 
 Nothing in the "review" category was touched.
+
+## Duplicate-asset check
+
+Every image under `public/images/` and `tmp-doctor/` was hashed (MD5, 59 files):
+**0 duplicate groups**, so nothing could be removed as a byte-identical copy.
+The unreferenced `public/images/` files are distinct crops, formats
+(`dr-amit.png` vs `dr-amit-cutout.webp`) or source originals, not duplicates.
+
+## Dead CSS check
+
+`app/arden.css` lost 44 case-study rules (5,097 bytes) and 5 selectors from
+grouped rules. Braces verified balanced (606/606) and the rendered home page
+contains none of the 19 removed class names, so the change cannot alter layout.
+Full suite re-run after the edit: build clean, seo:check 115/115, seo:csp 18/18,
+test:errors 42/42, test:blog 58/58, check:quality no failures.
 
 ## `.gitignore`
 
