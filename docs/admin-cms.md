@@ -49,7 +49,7 @@ serialised per file:
 | `home.json` | Home page copy, images, CTAs, features` slugs |
 | `gallery.json` | Carousel slides |
 | `blogs.json` | Posts incl. rich HTML bodies and SEO fields |
-| `settings.json` | Site settings (SMTP password included — server-only) |
+| `settings.json` | Site settings and the WhatsApp number / Search Console token |
 | `account.json` | Account with scrypt hash/salt, session records, cookie secret |
 | `activity.json` | Last 40 administrative actions |
 
@@ -77,8 +77,9 @@ which is the JSON equivalent of `ADD COLUMN IF NOT EXISTS`.
 - All submitted text is length-capped and control-character-stripped; URLs must
   be `http(s)` or site-relative (`..` rejected); images must resolve to a path;
   slugs are validated and checked for uniqueness.
-- Secrets (SMTP password) are stripped from the props handed to client
-  components, so they cannot appear in the RSC payload or the bundle.
+- Nothing secret is stored in this file any more: the panel holds no mailer or
+  analytics credential. The two integrations it does hold (WhatsApp number,
+  Search Console token) are public values that are meant to be rendered.
 - Destructive actions (delete post, delete slide, revoke session) go through a
   confirm dialog, and unpublish is offered as the reversible alternative.
 

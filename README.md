@@ -8,7 +8,9 @@ Website for Dr. Amit Aggrawal — Orthopaedic Surgeon, Noida Orthopaedic Clinic
 - `/` — home (hero, about, specialties, care pathway, reviews, journal, gallery, FAQ)
 - `/blog` — journal list with categories and pagination
 - `/blog/[slug]` — full articles
-- `/admin` — pick the three articles shown in the home page journal block
+- `/privacy` — privacy notice (no analytics, no advertising cookies, WhatsApp hand-off)
+- `/terms` — terms of use, medical disclaimer
+- `/admin` — the content panel (home copy, gallery, blog, settings, account)
 
 ## Run locally
 
@@ -19,10 +21,13 @@ npx next dev -p 3010
 
 ## Environment
 
-| Variable         | Required | Purpose                                        |
-| ---------------- | -------- | ---------------------------------------------- |
-| `ADMIN_PASSWORD` | for /admin | Password for the admin panel                 |
-| `ADMIN_SECRET`   | optional | Key used to sign the admin session cookie      |
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `ADMIN_PASSWORD` | for /admin | Bootstrap password; hashed with scrypt into `data/cms/account.json` on first sign-in |
+| `ADMIN_SECRET` | optional | Key used to sign the admin session cookie (otherwise derived from the account file) |
+| `NEXT_PUBLIC_SITE_URL` | optional | Canonical origin used by metadata, sitemap and robots. Falls back to `https://noidaorthopedicclinic.com` |
+
+No analytics, mailer or payment credential is read: the site runs none of them.
 
 Copy `.env.example` to `.env.local` and set a real password for local work.
 
@@ -52,9 +57,20 @@ security headers, caching and the crawler policy ship with the code
 (`next.config.ts`, `app/robots.ts`, `app/sitemap.ts`), so no extra server config
 is required for them.
 
-After a deploy, confirm the crawler surface:
+After a deploy, confirm the crawler surface and the interface:
 
 ```bash
-node scripts/seo/validate.mjs https://noidaorthopedicclinic.com
-node scripts/seo/csp-check.mjs https://noidaorthopedicclinic.com
+node scripts/seo/validate.mjs https://noidaorthopedicclinic.com   # npm run seo:check
+node scripts/seo/csp-check.mjs https://noidaorthopedicclinic.com  # npm run seo:csp
+node scripts/quality/audit.mjs https://noidaorthopedicclinic.com  # npm run check:quality
 ```
+
+`check:quality` walks every sitemap page in a real browser and checks alt text,
+accessible names, labels, heading order, 24 px target sizes, text contrast,
+keyboard focus visibility, horizontal overflow at 320 px and dead internal links.
+
+## Before launch
+
+`docs/production-readiness.md` holds the audit matrix, the privacy/legal
+assessment and the current go-live blockers (legal entity details, retention
+period, image licensing evidence, counsel review of the terms).

@@ -10,6 +10,7 @@
     "perf:mobile": "node scripts/perf/measure.mjs",
     "seo:check": "node scripts/seo/validate.mjs",
     "seo:csp": "node scripts/seo/csp-check.mjs",
+    "check:quality": "node scripts/quality/audit.mjs",
     "test:errors": "node tests/errors/run.mjs"
   },
   "dependencies": {

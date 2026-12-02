@@ -145,13 +145,15 @@ export interface SiteSettings {
     index: boolean;
     follow: boolean;
   };
-  /** Integrations: some are public ids, some are secrets. */
+  /** Integrations. Both values are public and are rendered into the page. */
   integrations: {
+    /** Digits only, country code included; builds the wa.me link. */
     whatsappNumber: string;
-    gaMeasurementId: string;
+    /**
+     * Google Search Console's HTML-tag token. The site renders it as a meta tag;
+     * it is read at build time, so a change needs a redeploy.
+     */
     searchConsoleToken: string;
-    /** Secret. Stored server-side, never serialised to the browser. */
-    smtpPassword: string;
   };
   updatedAt: string;
   updatedBy: string;

@@ -30,7 +30,7 @@ export default function GallerySection() {
             height="clamp(160px, 40cqi, 420px)"
             gap={16}
             slatGap={8}
-            slatWidth={10}
+            slatWidth={24}
             radius={16}
             duration={1000}
           />

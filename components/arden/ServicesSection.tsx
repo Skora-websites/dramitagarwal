@@ -60,7 +60,7 @@ function ServiceCard({ service, index }: { service: Specialty; index: number }) 
           <div className="service-card-conten-wrapper">
             <div className="service-card-details-block">
               <div className="service-card-title">
-                <div className="heading-style-h4">{service.title}</div>
+                <h3 className="heading-style-h4">{service.title}</h3>
               </div>
               <div className="service-card-description">
                 <div>{service.blurb}</div>
@@ -68,7 +68,7 @@ function ServiceCard({ service, index }: { service: Specialty; index: number }) 
             </div>
             <div className="service-card-offer-list">
               <div className="service-card-offer-item w-richtext">
-                <h6>Care Included</h6>
+                <h4 className="heading-style-h6">Care Included</h4>
                 <ul role="list">
                   {service.care.map((item) => (
                     <li key={item}>{item}</li>

@@ -7,21 +7,16 @@ import { CharField, Feedback, ImageField, SubmitButton, useFocusFirstError } fro
 import { useDirty } from "@/components/admin/useDirty";
 import type { SiteSettings } from "@/lib/admin/types";
 
-/** Everything except the SMTP password, which never leaves the server. */
-export type SettingsFormValues = Omit<SiteSettings, "integrations"> & {
-  integrations: Omit<SiteSettings["integrations"], "smtpPassword">;
-};
+export type SettingsFormValues = SiteSettings;
 
 const EMPTY: ActionState = { ok: false, message: "" };
 
 export default function SettingsForm({
   settings,
   images,
-  hasSmtpPassword,
 }: {
   settings: SettingsFormValues;
   images: string[];
-  hasSmtpPassword: boolean;
 }) {
   const [state, formAction] = useActionState(saveSettingsAction, EMPTY);
   const { dirty, markDirty, reset } = useDirty();
@@ -203,39 +198,12 @@ export default function SettingsForm({
             hint="Digits only, including country code."
           />
           <CharField
-            name="ga-id"
-            label="Google Analytics ID"
-            max={30}
-            defaultValue={settings.integrations.gaMeasurementId}
-            hint="Public — e.g. G-XXXXXXX."
-          />
-          <CharField
             name="gsc-token"
             label="Search Console verification"
             max={120}
             defaultValue={settings.integrations.searchConsoleToken}
             hint="Public — the HTML tag token."
           />
-        </div>
-
-        <div className="admin-field" style={{ marginTop: 16 }}>
-          <label className="admin-label" htmlFor="field-smtp-password">
-            <span>
-              SMTP password <span className="admin-hint">· secret</span>
-            </span>
-          </label>
-          <input
-            id="field-smtp-password"
-            name="smtp-password"
-            type="password"
-            className="admin-input"
-            placeholder={hasSmtpPassword ? "•••••••• (stored)" : "Not set"}
-            autoComplete="new-password"
-          />
-          <span className="admin-hint">
-            Leave blank to keep the stored value. It is never sent back to the
-            browser — only whether one exists.
-          </span>
         </div>
       </section>
 

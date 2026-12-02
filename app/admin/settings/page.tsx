@@ -8,25 +8,17 @@ export const metadata = { title: "Site settings · Clinic admin" };
 export default async function AdminSettingsPage() {
   await requirePage();
   const settings = getSettings();
-  // Deep-copy without the secret: this object is serialised into the RSC payload
-  // that ships to the browser, so the password must be gone before it gets there.
-  const { integrations, ...rest } = settings;
-  const { smtpPassword: _secret, ...publicIntegrations } = integrations;
-  const safeSettings = { ...rest, integrations: publicIntegrations };
 
   return (
     <div>
       <h1 className="admin-h1">Site settings</h1>
       <p className="admin-lede">
-        Clinic identity, share metadata and integrations. Fields marked secret are
-        kept on the server and never rendered into the browser bundle.
+        Clinic identity, share metadata and integrations. There is deliberately no
+        analytics or email-service field here: the site runs neither, and a control
+        that stores an id nothing reads is a promise the site does not keep.
       </p>
 
-      <SettingsForm
-        settings={safeSettings}
-        images={listImages()}
-        hasSmtpPassword={Boolean(_secret)}
-      />
+      <SettingsForm settings={settings} images={listImages()} />
     </div>
   );
 }

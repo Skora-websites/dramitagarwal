@@ -319,9 +319,7 @@ function seedSettings(): SiteSettings {
     },
     integrations: {
       whatsappNumber: clinic.whatsapp,
-      gaMeasurementId: "",
       searchConsoleToken: "",
-      smtpPassword: "",
     },
     updatedAt: nowIso(),
     updatedBy: "Site import",

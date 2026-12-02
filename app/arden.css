@@ -437,6 +437,8 @@ strong {
   font-size: var(--_typography---paragraph-p2--p2-font-size);
   line-height: var(--_typography---paragraph-p2--p2-line-height);
   font-weight: var(--_typography---font-weight--font-weight-400);
+  /* The small cards are near-white (#fdfeff); the old #cdcdcd measured 1.15:1. */
+  color: #4a5563;
 }
 
 .reviewer-designation.large-card {
@@ -885,7 +887,8 @@ strong {
   color: var(--text-color--text-color-01);
 }
 
-.service-card-offer-item h6 {
+.service-card-offer-item h6,
+.service-card-offer-item .heading-style-h6 {
   margin-bottom: var(--_spacing---margin--margin-s);
   color: var(--text-color--text-color-01);
 }
@@ -3176,7 +3179,8 @@ html {
     line-height: 1.6;
   }
 
-  .service-card-offer-item h6 {
+  .service-card-offer-item h6,
+.service-card-offer-item .heading-style-h6 {
     font-size: 13px;
     letter-spacing: 0.08em;
   }
@@ -3460,7 +3464,8 @@ html {
 }
 
 .home-service .service-card-title,
-.home-service .service-card-offer-item h6 {
+.home-service .service-card-offer-item h6,
+.service-card-offer-item .heading-style-h6 {
   color: #f2f7ff;
 }
 
@@ -3649,6 +3654,8 @@ html {
   display: flex;
   align-items: flex-start;
   gap: 9px;
+  /* A 24px minimum keeps the target reachable without changing the type size. */
+  min-height: 24px;
   text-decoration: none;
   transition: color 0.35s var(--ease);
 }

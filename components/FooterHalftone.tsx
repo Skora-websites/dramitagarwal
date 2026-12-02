@@ -14,6 +14,13 @@ const COLUMNS = [
     ],
   },
   {
+    title: "Legal",
+    links: [
+      { label: "Privacy", href: "/privacy" },
+      { label: "Terms", href: "/terms" },
+    ],
+  },
+  {
     title: "Contact",
     links: [
       { label: clinic.phone, href: clinic.phoneHref },

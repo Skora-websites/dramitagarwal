@@ -6,6 +6,7 @@ import FooterHalftone from "@/components/FooterHalftone";
 import { CtaBand } from "@/components/ui/cta-band";
 import ScrollReveal from "@/components/ScrollReveal";
 import { clinic } from "@/lib/content";
+import { getSettings } from "@/lib/admin/store";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 import "./arden.css";
@@ -21,8 +22,24 @@ const title = "Dr. Amit Aggrawal | Orthopaedic Surgeon, Noida";
 const description =
   "Dr. Amit Aggrawal — M.B.B.S, M.S (Orthopaedic Surgeon). Joint replacement, spine and sports injury specialist with 18+ years of experience at Noida Orthopaedic Clinic, Sector 26.";
 
+/**
+ * Search Console's HTML-tag verification, when the clinic has entered a token in
+ * the panel. The root layout is part of every prerendered page, so the token is
+ * read at build time: changing it needs a redeploy, which is what a verification
+ * token normally expects anyway.
+ */
+function verification(): Metadata["verification"] | undefined {
+  try {
+    const token = getSettings().integrations.searchConsoleToken.trim();
+    return token ? { google: token } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  verification: verification(),
   title,
   description,
   applicationName: clinic.name,
@@ -56,20 +73,14 @@ export const metadata: Metadata = {
     locale: "en_IN",
     title,
     description,
-    images: [
-      {
-        url: "/images/portrait.jpg",
-        width: 880,
-        height: 1184,
-        alt: "Dr. Amit Aggrawal, orthopaedic surgeon in Noida",
-      },
-    ],
+    // The share image is drawn by app/opengraph-image.tsx at 1200×630. Leaving
+    // `images` unset here lets that convention supply it on every page that does
+    // not override it — a portrait photo cropped to 1.91:1 looked like a mistake.
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: ["/images/portrait.jpg"],
   },
 };
 

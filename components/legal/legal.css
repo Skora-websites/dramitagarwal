@@ -1,0 +1,187 @@
+/* Policy pages. Scoped, so nothing here can reach the marketing sections. */
+
+.legal {
+  max-width: 78ch;
+}
+
+.legal-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5c6f85;
+  margin-bottom: 28px;
+}
+
+.legal-breadcrumbs a {
+  color: #2e66c4;
+  text-decoration: none;
+}
+
+.legal-breadcrumbs a:hover,
+.legal-breadcrumbs a:focus-visible {
+  text-decoration: underline;
+}
+
+.legal-breadcrumbs .is-current {
+  color: #0c1f33;
+}
+
+.legal-head {
+  border-bottom: 1px solid rgba(16, 24, 40, 0.1);
+  padding-bottom: 26px;
+  margin-bottom: 34px;
+}
+
+.legal-head h1 {
+  font-family: var(--_typography---font-family--primary-font, "Helvetica Neue", Arial, sans-serif);
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #0c1f33;
+  margin: 0 0 14px;
+}
+
+.legal-standfirst {
+  font-size: 17px;
+  line-height: 1.62;
+  color: #34495f;
+  margin: 0 0 14px;
+}
+
+.legal-updated {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5c6f85;
+  margin: 0;
+}
+
+.legal-body h2 {
+  font-size: 1.22rem;
+  line-height: 1.32;
+  color: #0c1f33;
+  margin: 34px 0 12px;
+}
+
+.legal-body h2:first-child {
+  margin-top: 0;
+}
+
+.legal-body h3 {
+  font-size: 1rem;
+  line-height: 1.4;
+  color: #0c1f33;
+  margin: 22px 0 8px;
+}
+
+.legal-body p,
+.legal-body li {
+  font-size: 15.5px;
+  line-height: 1.72;
+  color: #2b3b4d;
+}
+
+.legal-body p {
+  margin: 0 0 14px;
+}
+
+.legal-body ul,
+.legal-body ol {
+  margin: 0 0 16px;
+  padding-left: 22px;
+}
+
+.legal-body li {
+  margin-bottom: 8px;
+}
+
+.legal-body li::marker {
+  color: #2e66c4;
+}
+
+.legal-body a {
+  color: #2e66c4;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legal-body strong {
+  color: #0c1f33;
+}
+
+.legal-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 20px;
+  font-size: 14.5px;
+}
+
+.legal-body caption {
+  text-align: left;
+  font-size: 13px;
+  color: #5c6f85;
+  margin-bottom: 8px;
+}
+
+.legal-body th,
+.legal-body td {
+  text-align: left;
+  vertical-align: top;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(16, 24, 40, 0.1);
+  color: #2b3b4d;
+  line-height: 1.55;
+}
+
+.legal-body th {
+  color: #0c1f33;
+  font-weight: 600;
+}
+
+.legal-callout {
+  border-left: 3px solid #2e66c4;
+  background: #f4f8fd;
+  padding: 16px 18px;
+  border-radius: 0 10px 10px 0;
+  margin: 0 0 22px;
+}
+
+.legal-callout p:last-child {
+  margin-bottom: 0;
+}
+
+.legal-contact {
+  margin-top: 44px;
+  padding: 22px 24px;
+  border: 1px solid rgba(16, 24, 40, 0.12);
+  border-radius: 14px;
+  background: #fbfdff;
+}
+
+.legal-contact h2 {
+  font-size: 1.05rem;
+  margin: 0 0 10px;
+  color: #0c1f33;
+}
+
+.legal-contact p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: #2b3b4d;
+}
+
+@media (max-width: 640px) {
+  .legal-body p,
+  .legal-body li {
+    font-size: 15px;
+  }
+
+  .legal-body th,
+  .legal-body td {
+    padding: 8px 8px;
+  }
+}

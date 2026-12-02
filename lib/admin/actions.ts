@@ -841,12 +841,7 @@ export async function saveSettingsAction(
     },
     integrations: {
       whatsappNumber: cleanSingleLine(asString(data, "whatsapp"), 20).replace(/[^0-9]/g, ""),
-      gaMeasurementId: cleanSingleLine(asString(data, "ga-id"), 30).replace(/[^A-Za-z0-9-]/g, ""),
       searchConsoleToken: cleanSingleLine(asString(data, "gsc-token"), 120),
-      // Secrets: empty input keeps whatever is already stored.
-      smtpPassword: asString(data, "smtp-password")
-        ? cleanSingleLine(asString(data, "smtp-password"), 200)
-        : current.integrations.smtpPassword,
     },
     updatedAt: new Date().toISOString(),
     updatedBy: account.name,
