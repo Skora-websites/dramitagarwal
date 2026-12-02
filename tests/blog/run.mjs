@@ -114,7 +114,9 @@ async function login() {
 
 /** Clicks can land before React hydrates, so retry until the dialog is up. */
 async function clickUntilDialog(click) {
-  const deadline = Date.now() + 15000;
+  // The editor is a client chunk that a cold dev server still has to compile, so
+  // the first run after a restart can take noticeably longer than a warm one.
+  const deadline = Date.now() + 30000;
   while (Date.now() < deadline) {
     await click();
     const opened = await browser

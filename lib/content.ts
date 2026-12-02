@@ -268,39 +268,6 @@ export const serviceReviews: Record<
   },
 };
 
-export const caseStudies = [
-  {
-    date: "April 25, 2026",
-    title: "Early Detection of Avascular Necrosis of the Hip",
-    image: "/images/stock/xray-explaining.jpg",
-  },
-  {
-    date: "April 20, 2026",
-    title: "Outcomes After Total Knee Replacement in Young Adults",
-    image: "/images/stock/mri-patient.jpg",
-  },
-  {
-    date: "April 15, 2026",
-    title: "Return to Play After Arthroscopic ACL Reconstruction",
-    image: "/images/stock/kinesio-knee.jpg",
-  },
-  {
-    date: "April 10, 2026",
-    title: "Minimally Invasive Spine Fusion for Slip Disc",
-    image: "/images/stock/xray-doctors.jpg",
-  },
-  {
-    date: "April 8, 2026",
-    title: "Reconstruction of High-Energy Complex Trauma Fractures",
-    image: "/images/stock/orthopedist-band.jpg",
-  },
-  {
-    date: "April 2, 2026",
-    title: "PRP Therapy for Early Osteoarthritis of the Knee",
-    image: "/images/stock/physio-instructing.jpg",
-  },
-];
-
 export const reviewMarquee = [
   {
     size: "small" as const,

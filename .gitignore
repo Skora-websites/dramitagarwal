@@ -2,7 +2,11 @@ node_modules/
 .next/
 out/
 build/
+# OS / editor metadata
 .DS_Store
+Thumbs.db
+desktop.ini
+*.swp
 *.pem
 npm-debug.log*
 .env
@@ -18,6 +22,7 @@ videos/
 .agents/
 .shots/
 .perf/
+coverage/
 
 # runtime content store for /admin (seeded on first boot)
 data/cms/

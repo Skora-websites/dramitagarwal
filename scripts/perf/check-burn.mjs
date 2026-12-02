@@ -42,7 +42,9 @@ for (const frac of [0.15, 0.35, 0.6]) {
 }
 
 const shot = await send("Page.captureScreenshot", { format: "png" });
-fs.writeFileSync("D:/Skora Websites/dramitaggarwal/.perf/check-burn.png", Buffer.from(shot.data, "base64"));
+// .perf/ is a gitignored scratch directory, so make sure it exists before writing.
+fs.mkdirSync(".perf", { recursive: true });
+fs.writeFileSync(".perf/check-burn.png", Buffer.from(shot.data, "base64"));
 console.log("wrote .perf/check-burn.png");
 
 await b.close();
