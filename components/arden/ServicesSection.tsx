@@ -5,6 +5,7 @@ import {
   type Specialty,
 } from "@/lib/content";
 import GradientNoise from "@/components/ui/gradient-noise";
+import { BookLink } from "@/components/ui/BookLink";
 import { Stars } from "./icons";
 
 function ServiceCard({ service, index }: { service: Specialty; index: number }) {
@@ -78,12 +79,12 @@ function ServiceCard({ service, index }: { service: Specialty; index: number }) 
           </div>
         </div>
         <div className="service-card-cta-block">
-          <a href="https://noidaorthopedicclinic.com/booking.php" target="_blank" rel="noopener noreferrer" className="button-secondary w-inline-block">
+          <BookLink className="button-secondary w-inline-block" title={`Book a consultation for ${service.title}`}>
             <div className="button-secondary-text-wrapper">
-              <div className="button-secondary-text">View Details</div>
-              <div className="button-secondary-text hover-text">View Details</div>
+              <div className="button-secondary-text">Book Appointment</div>
+              <div className="button-secondary-text hover-text">Book Appointment</div>
             </div>
-          </a>
+          </BookLink>
         </div>
       </div>
     </div>

@@ -17,3 +17,8 @@ artifacts/
 videos/
 .agents/
 .shots/
+.perf/
+
+# runtime content store for /admin (seeded on first boot)
+data/cms/
+public/admin-uploads/

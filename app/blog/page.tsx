@@ -2,17 +2,34 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import KineticGrid from "@/components/ui/kinetic-grid";
-import { blogPosts } from "@/lib/content";
-import { slugifyTitle } from "@/lib/blog-content";
+import { getPublishedPosts } from "@/lib/public/blogs";
 
 export const metadata: Metadata = {
   title: "Blog | Dr. Amit Aggrawal — Orthopaedic Surgeon, Noida",
   description:
     "Plain-language articles on joint replacement, sports injuries, spine care and recovery from Dr. Amit Aggrawal, orthopaedic surgeon at Noida Orthopaedic Clinic.",
+  keywords: [
+    "orthopaedic blog Noida",
+    "joint replacement articles",
+    "knee replacement recovery",
+    "sports injury advice",
+    "spine care Noida",
+    "Dr Amit Aggrawal blog",
+  ],
   alternates: { canonical: "/blog" },
+  openGraph: {
+    type: "website",
+    url: "/blog",
+    title: "Orthopaedic Insights & Joint Health | Dr. Amit Aggrawal",
+    description:
+      "Plain-language articles on joint replacement, sports injuries, spine care and recovery — written for patients, not textbooks.",
+  },
 };
 
 const PER_PAGE = 6;
+
+/** Content is edited in the admin panel, so re-read it on a short cycle. */
+export const revalidate = 60;
 
 const categories = [
   "All",
@@ -48,6 +65,8 @@ export default async function BlogPage({
   const requested = Number.parseInt(rawPage ?? "1", 10);
   const page = Number.isFinite(requested) && requested > 0 ? requested : 1;
 
+  // Only published posts from the CMS are public.
+  const blogPosts = getPublishedPosts();
   const pool =
     category === "All"
       ? blogPosts
@@ -109,7 +128,7 @@ export default async function BlogPage({
           <div className="page-vertical-padding">
             {featured ? (
               <Link
-                href={`/blog/${slugifyTitle(featured.title)}`}
+                href={`/blog/${featured.slug}`}
                 className="blog-featured-card"
                 aria-label={featured.title}
               >
@@ -147,11 +166,14 @@ export default async function BlogPage({
             ) : (
               <div className="blog-empty">
                 <h2 className="blog-featured-title">
-                  More articles in “{category}” are on the way.
+                  {category === "All"
+                    ? "The journal is being written."
+                    : `Nothing in “${category}” yet.`}
                 </h2>
                 <p className="blog-featured-excerpt">
-                  New pieces are published regularly — check back soon, or
-                  explore another category above.
+                  {category === "All"
+                    ? "Articles on joint, spine and sports-injury care are published as they are written. Check back soon, or call the clinic in the meantime."
+                    : "No articles in this category yet — choose “All” above to see everything that is published."}
                 </p>
               </div>
             )}
@@ -160,7 +182,7 @@ export default async function BlogPage({
               <div className="blog-grid">
                 {posts.map((post, index) => (
                   <Link
-                    href={`/blog/${slugifyTitle(post.title)}`}
+                    href={`/blog/${post.slug}`}
                     className="blog-post-card"
                     key={post.title}
                     style={

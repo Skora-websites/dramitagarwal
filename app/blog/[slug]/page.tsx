@@ -1,13 +1,25 @@
+import { BookLink } from "@/components/ui/BookLink";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { blogPostsFull, getBlogPost, getRelatedPosts } from "@/lib/blog-content";
 import { clinic } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
+import { jsonLd } from "@/lib/admin/sanitize";
+import {
+  canonicalFor,
+  descriptionFor,
+  getPublishedPost,
+  getRelatedPublicPosts,
+  keywordsFor,
+  titleFor,
+} from "@/lib/public/blogs";
+
+/** Posts are edited in the admin panel; refresh the cached pages soon after. */
+export const revalidate = 60;
 
 export function generateStaticParams() {
-  return blogPostsFull.map((post) => ({ slug: post.slug }));
+  return []; // rendered on demand so a newly published post is live immediately
 }
 
 export async function generateMetadata({
@@ -16,29 +28,46 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = getBlogPost(slug);
+  const post = getPublishedPost(slug);
   if (!post) return {};
 
+  // title: metaTitle + site suffix, else the blog title + suffix.
+  // description: metaDescription, else a 160-char plain-text excerpt.
+  // keywords: omitted entirely when empty — never an empty tag.
+  const keywords = keywordsFor(post);
+  const title = titleFor(post);
+  const description = descriptionFor(post);
+  const canonical = canonicalFor(post);
+  const image = post.seo.ogImage || post.image;
+
   return {
-    title: `${post.title} | Dr. Amit Aggrawal`,
-    description: post.excerpt,
-    alternates: { canonical: `/blog/${post.slug}` },
+    title,
+    description,
+    // Set explicitly so an empty blog never inherits the site-wide defaults.
+    keywords,
+    alternates: { canonical },
+    robots: {
+      index: post.seo.index,
+      follow: post.seo.follow,
+    },
     openGraph: {
       type: "article",
-      url: `${SITE_URL}/blog/${post.slug}`,
-      title: post.title,
-      description: post.excerpt,
+      url: canonical.startsWith("http") ? canonical : `${SITE_URL}${canonical}`,
+      title: post.seo.ogTitle || title,
+      description: post.seo.ogDescription || description,
       siteName: clinic.name,
-      publishedTime: new Date(post.date).toISOString(),
-      authors: ["Dr. Amit Aggrawal"],
-      tags: [post.category, "orthopaedics", "Noida"],
-      images: [{ url: post.image, width: 1200, height: 630, alt: post.title }],
+      publishedTime: post.dateIso,
+      authors: [post.author],
+      tags: [post.category, ...keywords, "orthopaedics", "Noida"],
+      images: image
+        ? [{ url: image, width: 1200, height: 630, alt: post.title }]
+        : [],
     },
     twitter: {
       card: "summary_large_image",
-      title: post.title,
-      description: post.excerpt,
-      images: [post.image],
+      title: post.seo.ogTitle || title,
+      description: post.seo.ogDescription || description,
+      images: image ? [image] : [],
     },
   };
 }
@@ -49,19 +78,21 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = getBlogPost(slug);
+  const post = getPublishedPost(slug);
   if (!post) notFound();
 
-  const related = getRelatedPosts(post.slug);
-  const publishedISO = new Date(post.date).toISOString();
+  const related = getRelatedPublicPosts(post.slug);
+  const publishedISO = post.dateIso;
+  const canonical = canonicalFor(post);
+  const description = descriptionFor(post);
 
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
-    "@id": `${SITE_URL}/blog/${post.slug}#article`,
-    headline: post.title,
-    description: post.excerpt,
-    image: `${SITE_URL}${post.image}`,
+    "@id": `${SITE_URL}${canonical.startsWith("http") ? "" : canonical}#article`,
+    headline: post.seo.metaTitle || post.title,
+    description,
+    image: post.image ? `${SITE_URL}${post.image}` : undefined,
     datePublished: publishedISO,
     dateModified: publishedISO,
     inLanguage: "en-IN",
@@ -76,8 +107,11 @@ export default async function BlogPostPage({
       name: clinic.name,
       url: `${SITE_URL}/`,
     },
-    mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
+    mainEntityOfPage: canonical.startsWith("http")
+      ? canonical
+      : `${SITE_URL}${canonical}`,
     articleSection: post.category,
+    keywords: keywordsFor(post).join(", ") || undefined,
   };
 
   const breadcrumbJsonLd = {
@@ -90,7 +124,7 @@ export default async function BlogPostPage({
         "@type": "ListItem",
         position: 3,
         name: post.title,
-        item: `${SITE_URL}/blog/${post.slug}`,
+        item: canonical.startsWith("http") ? canonical : `${SITE_URL}${canonical}`,
       },
     ],
   };
@@ -99,11 +133,11 @@ export default async function BlogPostPage({
     <div className="blog-main">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(articleJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd) }}
       />
 
       <article className="blog-article">
@@ -144,28 +178,26 @@ export default async function BlogPostPage({
         </header>
 
         {/* Cover image */}
-        <div className="blog-article-cover">
-          <Image
-            src={post.image}
-            alt={post.title}
-            width={1600}
-            height={900}
-            priority
-            sizes="(max-width: 991px) 100vw, 1160px"
-            className="blog-article-cover-img"
-          />
-        </div>
+        {post.image ? (
+          <div className="blog-article-cover">
+            <Image
+              src={post.image}
+              alt={post.title}
+              width={1600}
+              height={900}
+              priority
+              sizes="(max-width: 991px) 100vw, 1160px"
+              className="blog-article-cover-img"
+            />
+          </div>
+        ) : null}
 
-        {/* Body */}
+        {/* Body — sanitised in lib/public/blogs before it reaches the DOM. */}
         <div className="blog-article-body">
-          {post.sections.map((section) => (
-            <section key={section.heading} className="blog-article-section">
-              <h2>{section.heading}</h2>
-              {section.paragraphs.map((paragraph, i) => (
-                <p key={i}>{paragraph}</p>
-              ))}
-            </section>
-          ))}
+          <div
+            className="blog-article-richtext"
+            dangerouslySetInnerHTML={{ __html: post.html }}
+          />
 
           {/* Author box */}
           <aside className="blog-article-author-box">
@@ -183,14 +215,9 @@ export default async function BlogPostPage({
           <aside className="blog-article-cta">
             <p>Living with joint or spine pain?</p>
             <div className="blog-article-cta-row">
-              <a
-                className="btn btn--primary blog-article-cta-btn"
-                href="https://noidaorthopedicclinic.com/booking.php"
-                target="_blank"
-                rel="noreferrer"
-              >
+              <BookLink className="btn btn--primary blog-article-cta-btn">
                 Book an Appointment <span aria-hidden="true">→</span>
-              </a>
+              </BookLink>
               <a className="blog-article-cta-phone" href={clinic.phoneHref}>
                 {clinic.phone}
               </a>
@@ -215,15 +242,17 @@ export default async function BlogPostPage({
                 href={`/blog/${item.slug}`}
                 className="blog-post-card is-linked"
               >
-                <div className="blog-post-image-block">
-                  <Image
-                    src={item.image}
-                    alt={item.title}
-                    fill
-                    sizes="(max-width: 767px) 92vw, (max-width: 1199px) 45vw, 380px"
-                    className="blog-post-image"
-                  />
-                </div>
+                {item.image ? (
+                  <div className="blog-post-image-block">
+                    <Image
+                      src={item.image}
+                      alt={item.title}
+                      fill
+                      sizes="(max-width: 767px) 92vw, (max-width: 1199px) 45vw, 380px"
+                      className="blog-post-image"
+                    />
+                  </div>
+                ) : null}
                 <div className="blog-post-body">
                   <div className="blog-card-meta">
                     <span className="blog-pill">{item.category}</span>

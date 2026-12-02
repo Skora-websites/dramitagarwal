@@ -1,0 +1,25 @@
+import { launch } from "./cdp.mjs";
+const b = await launch({ port: 9343 });
+const send = (m, p) => b.send(m, p, b.sessionId);
+await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 3, mobile: true }, b.sessionId);
+await send("Emulation.setCPUThrottlingRate", { rate: 4 }, b.sessionId);
+await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 }, b.sessionId);
+await send("Profiler.enable");
+await send("Profiler.setSamplingInterval", { interval: 250 });
+await send("Profiler.start");
+await b.goto("http://127.0.0.1:3011/");
+await new Promise((r) => setTimeout(r, 6000));
+const { profile } = await send("Profiler.stop");
+const byId = new Map(profile.nodes.map((n) => [n.id, n]));
+const byChunk = new Map();
+const stack = new Map();
+profile.samples.forEach((id, i) => {
+  const n = byId.get(id); if (!n) return;
+  const url = n.callFrame.url.replace(/^https?:\/\/[^/]+/, "");
+  const key = url ? url.split("/").pop() : "(runtime)";
+  byChunk.set(key, (byChunk.get(key) ?? 0) + (profile.timeDeltas[i] ?? 0));
+  const label = `${n.callFrame.functionName || "(anon)"} ${key}:${n.callFrame.lineNumber + 1}`;
+  stack.set(label, (stack.get(label) ?? 0) + (profile.timeDeltas[i] ?? 0));
+});
+for (const [k, us] of [...byChunk].sort((a, b2) => b2[1] - a[1]).slice(0, 12)) console.log(`${(us/1000).toFixed(0).padStart(6)}ms  ${k}`);
+await b.close();

@@ -8,10 +8,9 @@ const COLUMNS = [
   {
     title: "Clinic",
     links: [
-      { label: "About", href: "/#about" },
-      { label: "Specialities", href: "/#specialties" },
-      { label: "Journal", href: "/blog" },
-      { label: "FAQs", href: "/#faq" },
+      { label: "Home", href: "/" },
+      { label: "Blog", href: "/blog" },
+      { label: "Contact", book: true },
     ],
   },
   {
@@ -25,7 +24,7 @@ const COLUMNS = [
   {
     title: "Visit",
     links: [
-      { label: "Book Appointment", href: "https://noidaorthopedicclinic.com/booking.php" },
+      { label: "Book Appointment", book: true },
       { label: "Sector 26, Noida", href: clinic.maps },
     ],
   },

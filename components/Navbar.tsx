@@ -4,14 +4,14 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import AppointmentModal from "@/components/AppointmentModal";
+import { openAppointment } from "@/lib/appointment";
+import { BookLink } from "@/components/ui/BookLink";
 
 const MOBILE_BREAKPOINT = 900;
 
 export default function Navbar() {
   const [stuck, setStuck] = useState(false);
   const [open, setOpen] = useState(false);
-  const [modalOpen, setModalOpen] = useState(false);
   const pathname = usePathname();
 
   const isHome = pathname === "/";
@@ -58,6 +58,7 @@ export default function Navbar() {
               height={52}
               priority
               className="brand-logo-img"
+              sizes="260px"
             />
           </Link>
 
@@ -72,14 +73,9 @@ export default function Navbar() {
             >
               Blog
             </Link>
-            <a
-              href="https://noidaorthopedicclinic.com/booking.php"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="nav-link nav-link--external"
-            >
-              Contact Us <span className="nav-arrow" aria-hidden="true">↗</span>
-            </a>
+            <BookLink className="nav-link">
+              Contact Us
+            </BookLink>
           </nav>
 
           {/* Book Appointment CTA on Right */}
@@ -87,7 +83,7 @@ export default function Navbar() {
             <button
               type="button"
               className="nav-cta-btn"
-              onClick={() => setModalOpen(true)}
+              onClick={() => openAppointment()}
             >
               Book Appointment <span className="nav-arrow" aria-hidden="true">↗</span>
             </button>
@@ -130,16 +126,13 @@ export default function Navbar() {
               </Link>
             </li>
             <li>
-              <a
+              <BookLink
                 className="mobile-link"
-                href="https://noidaorthopedicclinic.com/booking.php"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setOpen(false)}
+                onBeforeOpen={() => setOpen(false)}
               >
-                Contact Us ↗
+                Contact Us
                 <span>03</span>
-              </a>
+              </BookLink>
             </li>
           </ul>
 
@@ -149,7 +142,7 @@ export default function Navbar() {
               className="btn btn--gold mobile-cta-btn"
               onClick={() => {
                 setOpen(false);
-                setModalOpen(true);
+                openAppointment();
               }}
             >
               Book an Appointment <span className="arrow">→</span>
@@ -157,12 +150,6 @@ export default function Navbar() {
           </div>
         </div>
       </header>
-
-      {/* WhatsApp Pre-filled Appointment Modal */}
-      <AppointmentModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-      />
     </>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo_Black } from "next/font/google";
+import Appointments from "@/components/AppointmentModalHost";
 import Navbar from "@/components/Navbar";
 import FooterHalftone from "@/components/FooterHalftone";
 import { CtaBand } from "@/components/ui/cta-band";
@@ -144,7 +145,7 @@ export default function RootLayout({
           subtitle="Eighteen years of orthopaedic practice and one approach: listen carefully, explain plainly, and treat only what needs treating. Consultations Monday to Saturday, 9:00 am – 10:00 pm, at Sector 26, Noida."
           callToAction={{
             text: "Book an appointment",
-            href: "https://noidaorthopedicclinic.com/booking.php",
+            book: true,
           }}
           backgroundImage="/images/stock/consult-laptop.jpg"
           contactInfo={{
@@ -155,6 +156,7 @@ export default function RootLayout({
         />
         <FooterHalftone />
         <ScrollReveal />
+        <Appointments />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

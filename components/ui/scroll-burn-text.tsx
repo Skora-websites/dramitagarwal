@@ -56,6 +56,32 @@ const RAMP = 0.09;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /**
+ * A block of copy as one span per glyph, as an HTML string.
+ *
+ * The burn needs a box per character, which is ~180 elements a block and ~730
+ * for the piece. Written as JSX those are 730 fibres the reconciler has to walk
+ * on the main thread during hydration, and none of them ever change: the effect
+ * writes `--t`, `--b` and transforms, never the character. `dangerouslySetInnerHTML`
+ * hands the same markup to the parser and leaves React out of it entirely, which
+ * is most of a 500 ms long task on a throttled phone.
+ *
+ * Spaces stay as bare text so the line wraps naturally.
+ */
+function glyphHtml(body: string) {
+  let out = "";
+  for (const ch of body) {
+    if (ch === " ") {
+      out += " ";
+      continue;
+    }
+    out += `<span class="sbt-glyph">${
+      ch === "&" ? "&amp;" : ch === "<" ? "&lt;" : ch === ">" ? "&gt;" : ch
+    }</span>`;
+  }
+  return out;
+}
+
+/**
  * Tracks `prefers-reduced-motion`. Straight off matchMedia rather than out of an
  * animation library — the burn writes its own styles, so a motion dependency
  * would be carried for this one boolean.
@@ -283,7 +309,7 @@ export function ScrollBurnText({
     <div className={cn("sbt-root", className)}>
       <div
         ref={runwayRef}
-        style={{ height: `calc(${runway} * ${count})` }}
+        style={{ height: `calc(${runway} * ${count} * var(--sbt-k, 1))` }}
         className="sbt-runway"
       >
         <div ref={frameRef} className="sbt-frame">
@@ -328,21 +354,9 @@ export function ScrollBurnText({
                       "calc(var(--ab) * -1px) 0 rgb(255 45 85 / 0.85), calc(var(--ab) * 1px) 0 rgb(0 225 255 / 0.85)",
                   } as React.CSSProperties
                 }
-              >
-                {Array.from(body).map((ch, k) =>
-                  ch === " " ? (
-                    " "
-                  ) : (
-                    // The whole comparison lives in CSS: one custom property on
-                    // the block against a threshold baked into each glyph. The
-                    // scroll handler writes one value per frame, and the engine
-                    // resolves the few hundred that answer to it.
-                    <span key={k} className="sbt-glyph">
-                      {ch}
-                    </span>
-                  ),
-                )}
-              </p>
+                // Not React children on purpose — see `glyphHtml`.
+                dangerouslySetInnerHTML={{ __html: glyphHtml(body) }}
+              />
             </div>
           ))}
 

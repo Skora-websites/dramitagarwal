@@ -26,17 +26,35 @@ npx next dev -p 3010
 
 Copy `.env.example` to `.env.local` and set a real password for local work.
 
-## Home page articles
+## Content and the admin panel
 
-The three home cards come from `data/home-articles.json` (`{ "slugs": [...] }`,
-max 3, order = left card / feature card / right card). The `/admin` panel writes
-that file and calls `revalidatePath("/")`.
+All public copy, articles, gallery slides and contact details live in the CMS at
+`/admin` and are stored as JSON under `data/cms/` (seeded from `lib/content.ts`
+on first boot). That directory and `public/admin-uploads/` are gitignored: they
+are runtime state, not source.
 
-Note: that file write needs a writable disk. On Vercel the filesystem is
-read-only, so `/admin` can display the selection but cannot save it — edit
-`data/home-articles.json` and redeploy instead.
+Because the CMS writes to disk, the app needs a **Node server with a writable
+application directory**. A read-only or ephemeral filesystem (Vercel, Netlify)
+will serve the site correctly but cannot save an edit.
 
 ## Deploy
 
-Import this repo on Vercel (framework preset: Next.js), then add
-`ADMIN_PASSWORD` under Project → Settings → Environment Variables.
+The live host is nginx with the app on localhost behind it:
+
+```bash
+npm ci && npm run build
+pm2 start "npx next start -p 3011" --name clinic   # or the panel's Node manager
+```
+
+Then apply the vhost in `docs/server/nginx-noida.conf` (proxy to `127.0.0.1:3011`,
+TLS, HTTP→HTTPS) and set `ADMIN_PASSWORD` in the server environment. Response
+security headers, caching and the crawler policy ship with the code
+(`next.config.ts`, `app/robots.ts`, `app/sitemap.ts`), so no extra server config
+is required for them.
+
+After a deploy, confirm the crawler surface:
+
+```bash
+node scripts/seo/validate.mjs https://noidaorthopedicclinic.com
+node scripts/seo/csp-check.mjs https://noidaorthopedicclinic.com
+```

@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /**
  * Scroll-motion layer.
@@ -25,56 +23,108 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  * been painted could then be pushed back to its hidden start state and revealed
  * a second time, which is the glitch: content appears in view, disappears, and
  * comes back.
+ *
+ * This used to be GSAP + ScrollTrigger — 51 KB gzipped, and a scroll handler of
+ * its own — for two effects a single rAF and one IntersectionObserver do exactly
+ * as well. GSAP's scrub maps `start: top bottom` → `end: bottom top` onto 0→1,
+ * and the numbers below reproduce that curve, so nothing shifts on screen.
  */
+
+/** Drift at the top of the frame's pass, as a percentage of the image height. */
+const PARALLAX_FROM = -7;
+/** Total drift across the pass. */
+const PARALLAX_SPAN = 14;
+/** Overscale, so the drift never exposes an edge inside its frame. */
+const PARALLAX_SCALE = 1.16;
+/** Counter run time, and GSAP's `power2.out` (cubic out) to match it. */
+const COUNT_MS = 1800;
+const cubicOut = (t: number) => 1 - Math.pow(1 - t, 3);
+
 export default function RevealAnimations() {
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const parallax = Array.from(
+      document.querySelectorAll<HTMLElement>(".anim-parallax"),
+    );
+    const counters = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-count]"),
+    );
 
-    const ctx = gsap.context(() => {
-      /* ---- Scrubbed image parallax (continuous by design, never hidden) ---- */
-      gsap.utils.toArray<HTMLElement>(".anim-parallax").forEach((el) => {
-        gsap.fromTo(
-          el,
-          { yPercent: -7, scale: 1.16 },
-          {
-            yPercent: 7,
-            scale: 1.16,
-            ease: "none",
-            scrollTrigger: {
-              trigger: el.parentElement ?? el,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: true,
-            },
-          },
-        );
-      });
+    /* ---- Scrubbed image parallax (continuous by design, never hidden) ---- */
+    let raf = 0;
+    const paint = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      for (const el of parallax) {
+        const frame = el.parentElement ?? el;
+        const r = frame.getBoundingClientRect();
+        // Off screen: nothing to read, nothing to write.
+        if (r.bottom < 0 || r.top > vh) continue;
+        const raw = (vh - r.top) / (vh + r.height);
+        const p = reduce ? 0.5 : raw < 0 ? 0 : raw > 1 ? 1 : raw;
+        const y = PARALLAX_FROM + PARALLAX_SPAN * p;
+        el.style.transform = `translate3d(0, ${y.toFixed(2)}%, 0) scale(${PARALLAX_SCALE})`;
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(paint);
+    };
 
-      /* ---- Statistic counters: text only, never visibility ---- */
-      gsap.utils.toArray<HTMLElement>("[data-count]").forEach((el) => {
-        const target = Number.parseFloat(el.dataset.count ?? "0");
-        const suffix = el.dataset.suffix ?? "";
-        if (!Number.isFinite(target)) return;
+    if (parallax.length) {
+      paint();
+      if (!reduce) window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
+    }
 
-        // The markup already carries the real figure, so the final value shows
-        // if the counter never runs.
-        const state = { val: 0 };
-        gsap.to(state, {
-          val: target,
-          duration: 1.8,
-          ease: "power2.out",
-          scrollTrigger: { trigger: el, start: "top 90%", once: true },
-          onUpdate: () => {
-            el.textContent = `${Math.round(state.val)}${suffix}`;
-          },
-          onComplete: () => {
-            el.textContent = `${Math.round(target)}${suffix}`;
-          },
+    /* ---- Statistic counters: text only, never visibility ---- */
+    let io: IntersectionObserver | null = null;
+    const runCount = (el: HTMLElement) => {
+      const target = Number.parseFloat(el.dataset.count ?? "0");
+      const suffix = el.dataset.suffix ?? "";
+      if (!Number.isFinite(target)) return;
+
+      // The markup already carries the real figure, so the final value shows if
+      // the counter never runs.
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const p = Math.min(1, (now - t0) / COUNT_MS);
+        el.textContent = `${Math.round(target * cubicOut(p))}${suffix}`;
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+
+    if (counters.length) {
+      if (reduce) {
+        counters.forEach((el) => {
+          const target = Number.parseFloat(el.dataset.count ?? "0");
+          if (Number.isFinite(target)) {
+            el.textContent = `${Math.round(target)}${el.dataset.suffix ?? ""}`;
+          }
         });
-      });
-    });
+      } else {
+        // GSAP's trigger was `top 90%`; shortening the viewport by 10% puts the
+        // observer's line in the same place without measuring anything.
+        io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              io?.unobserve(entry.target);
+              runCount(entry.target as HTMLElement);
+            }
+          },
+          { rootMargin: "0px 0px -10% 0px" },
+        );
+        counters.forEach((el) => io?.observe(el));
+      }
+    }
 
-    return () => ctx.revert();
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      io?.disconnect();
+    };
   }, []);
 
   return null;

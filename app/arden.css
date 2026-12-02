@@ -2475,6 +2475,16 @@ html {
   width: 100%;
 }
 
+/* One screen of runway per block is a fine pace on a desktop, where a wheel
+   sends a page at a time. On a phone it is four full screens of thumb work for
+   copy the reader has already taken in, so the blocks burn at 0.7 screens
+   each — still unhurried, but a scroll bar that reflects the reading. */
+@media (max-width: 767px) {
+  .sbt-runway {
+    --sbt-k: 0.7;
+  }
+}
+
 .sbt-frame {
   position: sticky;
   top: 0;
@@ -3064,6 +3074,31 @@ html {
 
 .blog-post-card.is-linked:hover .blog-post-title {
   color: #2e66c4;
+}
+
+/* Whole-card links: the browser's default underline decorated every line of
+   copy inside the card, because text-decoration propagates to the inline
+   content of block children even when the child computes `none`. The card is
+   the affordance, not the words, so the underline is reserved for the hover
+   state and applied to the title only. */
+.blog-featured-card,
+.blog-post-card,
+.blog-post-card.is-linked {
+  text-decoration: none;
+}
+
+.blog-featured-card:hover .blog-featured-title,
+.blog-post-card:hover .blog-post-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+/* Keyboard users get the same signal as the mouse. */
+.blog-featured-card:focus-visible .blog-featured-title,
+.blog-post-card:focus-visible .blog-post-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 /* ============================================================
    MOBILE RESPONSIVENESS PASS
@@ -4380,4 +4415,191 @@ a.cta-band-contact-item:hover {
     min-height: 232px;
     padding-top: 18px;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   Rich article body (CMS HTML)
+   The admin editor stores HTML now, so the article styles the old block model
+   carried with .blog-article-section need to cover arbitrary rich content.
+--------------------------------------------------------------------------- */
+
+.blog-article-richtext {
+  font-family: var(--_typography---font-family--primary-font);
+  font-size: 16px;
+  line-height: 1.8;
+  color: #33475f;
+}
+
+.blog-article-richtext > *:first-child {
+  margin-top: 0;
+}
+
+.blog-article-richtext p {
+  margin: 0 0 16px;
+}
+
+.blog-article-richtext h1,
+.blog-article-richtext h2,
+.blog-article-richtext h3,
+.blog-article-richtext h4 {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: #0c1f33;
+  line-height: 1.25;
+}
+
+.blog-article-richtext h1 {
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  margin: 40px 0 16px;
+}
+
+.blog-article-richtext h2 {
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+  margin: 36px 0 14px;
+}
+
+.blog-article-richtext h3 {
+  font-size: clamp(1.1rem, 1.8vw, 1.25rem);
+  margin: 28px 0 12px;
+}
+
+.blog-article-richtext ul,
+.blog-article-richtext ol {
+  margin: 0 0 18px;
+  padding-left: 22px;
+}
+
+.blog-article-richtext li {
+  margin: 0 0 8px;
+}
+
+.blog-article-richtext li p {
+  margin: 0 0 6px;
+}
+
+.blog-article-richtext a {
+  color: #0b5fa5;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.blog-article-richtext strong,
+.blog-article-richtext b {
+  color: #0c1f33;
+  font-weight: 700;
+}
+
+.blog-article-richtext blockquote {
+  margin: 24px 0;
+  padding: 4px 0 4px 18px;
+  border-left: 3px solid rgba(11, 95, 165, 0.35);
+  color: #24405c;
+  font-style: italic;
+}
+
+.blog-article-richtext hr {
+  border: 0;
+  border-top: 1px solid rgba(12, 31, 51, 0.12);
+  margin: 32px 0;
+}
+
+.blog-article-richtext img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  display: block;
+  margin: 8px auto;
+}
+
+.blog-article-richtext figure {
+  margin: 24px 0;
+}
+
+.blog-article-richtext figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #64748b;
+  text-align: center;
+}
+
+.blog-article-richtext table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0;
+  font-size: 15px;
+  display: block;
+  overflow-x: auto;
+}
+
+.blog-article-richtext th,
+.blog-article-richtext td {
+  border: 1px solid rgba(12, 31, 51, 0.14);
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.blog-article-richtext th {
+  background: #f4f7fa;
+  color: #0c1f33;
+  font-weight: 700;
+}
+
+.blog-article-richtext pre,
+.blog-article-richtext code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+}
+
+.blog-article-richtext pre {
+  background: #f4f7fa;
+  padding: 14px 16px;
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+.blog-article-richtext code {
+  background: #f4f7fa;
+  padding: 2px 5px;
+  border-radius: 5px;
+}
+
+/* ============================================================
+   OFF-SCREEN WORK — skipped until it is scrolled to
+   ============================================================
+   The home page is ~1 700 nodes over ~20 screens. Everything below the fold
+   was laid out, painted and (for the carousel and its images) decoded on the
+   first frame even though nobody had scrolled to it yet.
+
+   `content-visibility: auto` lets the engine drop that work entirely until the
+   section approaches the viewport. `contain-intrinsic-size` keeps the scroll
+   bar honest in the meantime: the figures are the measured heights at 390px,
+   so the page does not jump as each block is rendered for real.
+
+   Deliberately not applied to `.about2` (parallax inside, and it is 2 screens
+   below the hero) or to anything that has to be measured at load — see
+   `RevealAnimations`. */
+
+.faq,
+.gallery-section,
+.review,
+.home-article-content-wrapper {
+  content-visibility: auto;
+}
+
+.faq {
+  contain-intrinsic-size: 1px 710px;
+}
+
+.gallery-section {
+  contain-intrinsic-size: 1px 530px;
+}
+
+.review {
+  contain-intrinsic-size: 1px 1340px;
+}
+
+.home-article-content-wrapper {
+  contain-intrinsic-size: 1px 1590px;
 }

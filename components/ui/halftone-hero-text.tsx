@@ -19,6 +19,7 @@
  */
 
 import * as React from "react"
+import { canAnimateAmbient } from "@/lib/ambient"
 
 export interface HalftoneHeroTextProps {
   text: string
@@ -100,7 +101,10 @@ export default function HalftoneHeroText({
     const ctx = canvas.getContext("2d")
     if (!ctx) return
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    // Touch screens never hover and mid-range phones spend the first-paint
+    // budget feeding canvases, so on those the field is drawn once and left
+    // alone: no pointer listeners, no loop, no shock ring.
+    const reduced = !canAnimateAmbient()
     let w = 0
     let h = 0
     let dpr = 1
@@ -321,9 +325,12 @@ export default function HalftoneHeroText({
     draw(performance.now())
     wake()
 
-    canvas.addEventListener("pointermove", onMove)
-    canvas.addEventListener("pointerleave", onLeave)
-    canvas.addEventListener("pointerdown", onDown)
+    // Pointer work only exists on devices that will send it a pointer.
+    if (!reduced) {
+      canvas.addEventListener("pointermove", onMove)
+      canvas.addEventListener("pointerleave", onLeave)
+      canvas.addEventListener("pointerdown", onDown)
+    }
     const ro = new ResizeObserver(() => {
       layout()
       wake()
@@ -334,6 +341,12 @@ export default function HalftoneHeroText({
       if (visible) wake()
     })
     io.observe(canvas)
+    // A hidden tab should cost nothing, not just less.
+    const onVisibility = () => {
+      visible = !document.hidden
+      if (visible) wake()
+    }
+    document.addEventListener("visibilitychange", onVisibility)
     // A web font that lands late re-sets the word in its real face.
     let alive = true
     if (document.fonts && document.fonts.ready) {
@@ -352,6 +365,7 @@ export default function HalftoneHeroText({
       canvas.removeEventListener("pointermove", onMove)
       canvas.removeEventListener("pointerleave", onLeave)
       canvas.removeEventListener("pointerdown", onDown)
+      document.removeEventListener("visibilitychange", onVisibility)
     }
   }, [key])
 

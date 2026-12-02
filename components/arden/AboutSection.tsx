@@ -31,6 +31,7 @@ export default function AboutSection() {
                 alt="Dr. Amit Aggrawal, orthopaedic surgeon"
                 width={1024}
                 height={1024}
+                sizes="(max-width: 767px) 90vw, 45vw"
                 className="about2-portrait-img"
               />
               <div className="about2-portrait-chip">

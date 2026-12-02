@@ -1,70 +1,101 @@
+import { getPublishedPosts } from "@/lib/public/blogs";
 import { SITE_URL } from "@/lib/site";
 
+/**
+ * /llms.txt — the site explained to an AI agent in Markdown.
+ *
+ * Every link below is an anchor or a route that exists in this app today
+ * (`#about`, `#specialties`, `#pathway`, `#stories`, `#journal`, `#gallery`,
+ * `#faq`, `/blog`, `/blog/<slug>`). The three procedure entries used to point at
+ * a `#procedures` anchor that no component renders; they are described in text
+ * instead. Nothing here claims more than the clinic's own copy states.
+ */
 const u = (path = "/") => `${SITE_URL}${path}`;
 
-export const llmsTxt = `# Dr. Amit Aggrawal — Noida Orthopaedic Clinic
+export function getLlmsTxt(): string {
+  const posts = getPublishedPosts().slice(0, 10);
 
-> Orthopaedic surgeon in Sector 26, Noida, specialising in joint replacement,
-> spine surgery and sports injuries. 18+ years of experience. MBBS and MS
-> (Orthopaedics) from JLN Medical College, Ajmer, both completed with gold medals.
+  const journal = posts.length
+    ? posts
+        .map(
+          (post) =>
+            `- [${post.title}](${u(`/blog/${post.slug}`)}): ${
+              post.category
+            }, ${post.date}.${post.excerpt ? ` ${post.excerpt}` : ""}`,
+        )
+        .join("\n")
+    : "- No articles are published yet.";
+
+  return `# Dr. Amit Aggrawal — Noida Orthopaedic Clinic
+
+> Orthopaedic surgeon in Sector 26, Noida, practising joint replacement, spine
+> surgery and sports injury care. Eighteen years of clinical experience. MBBS
+> and MS (Orthopaedics) from JLN Medical College, Ajmer. The site is the clinic's
+> own, written and maintained by the practice.
 
 ## Clinic
 
 - Name: Noida Orthopaedic Clinic
-- Doctor: Dr. Amit Aggrawal, M.B.B.S, M.S (Orthopaedic Surgeon)
+- Doctor: Dr. Amit Aggrawal, MBBS, MS (Orthopaedics)
 - Address: Ground Floor, B2, Sector 26, Noida, Uttar Pradesh 201301, India
 - Phone: +91 965 408 5326
 - Email: dramitaggrawal@gmail.com
-- Hours: Monday to Saturday, 9:00 am to 10:00 pm
+- Hours: Monday to Saturday, 9:00 am to 10:00 pm (closed Sunday)
 - Website: ${u()}
 
 ## About
 
-- [About Dr. Amit Aggrawal](${u("/#about")}): Joint replacement, complex trauma
-  and arthroscopy experience; two gold medals in MBBS and a gold medal in MS
-  Orthopaedics from JLN Medical College, Ajmer.
-- [Experience and training](${u("/#about")}): Fortis Noida, DHAS (Delhi
-  Government Hospital); fellowships in arthroplasty and arthroscopy.
-- [Affiliations](${u("/#about")}): JLN Medical College Ajmer, Fortis Noida,
-  Delhi Government Hospital (DHAS).
+- [About Dr. Amit Aggrawal](${u("/#about")}): training at JLN Medical College,
+  Ajmer, and current practice at Fortis Hospital, Noida and this clinic; joint
+  replacement, complex trauma and arthroscopy.
+- [Experience and approach](${u("/#about")}): listen first, explain the
+  diagnosis plainly, then treat only what needs treating.
+- [Care pathway](${u("/#pathway")}): what a consultation, imaging review and
+  follow-up look like, in order.
 
 ## Specialities
 
-- [Joint Replacement](${u("/#specialties")}): hip, knee and shoulder replacement.
-- [Spine Surgery](${u("/#specialties")}): slipped disc, sciatica, minimally
-  invasive decompression and spinal fusion.
-- [Sports Injury](${u("/#specialties")}): ACL tears, meniscal tears, rotator
-  cuff injuries and shoulder instability.
-- [Arthroscopy](${u("/#specialties")}): knee and shoulder keyhole surgery.
+Each of these is described on the clinic page under Specialities.
+
+- [Joint Replacement](${u("/#specialties")}): hip and knee replacement,
+  including minimally invasive techniques.
+- [Spine Surgery](${u("/#specialties")}): disc disease, nerve compression,
+  decompression and spinal fusion.
+- [Sports Injury](${u("/#specialties")}): ACL and meniscal tears, rotator cuff
+  injuries, shoulder instability.
+- [Arthroscopy](${u("/#specialties")}): keyhole knee and shoulder surgery,
+  including ACL reconstruction.
 - [Complex Trauma](${u("/#specialties")}): fracture fixation and reconstruction.
-- [Regenerative and PRP Care](${u("/#specialties")}): non-surgical treatment for
-  early joint wear and tendon pain.
-
-## Procedures
-
-- [Total Knee Replacement](${u("/#procedures")})
-- [Arthroscopic ACL Reconstruction](${u("/#procedures")})
-- [Minimally Invasive Spine Surgery](${u("/#procedures")})
 
 ## Patient information
 
-- [Patient stories](${u("/#stories")}): patient-written testimonials from the
-  clinic.
-- [Appointment](${u("/#appointment")}): call the clinic or send a request; the
-  form opens WhatsApp with the details prefilled.
-- [Journal](${u("/#journal")}): orthopaedic articles are being prepared; the
-  blog launches with search and categories.
+- [Patient stories](${u("/#stories")}): written testimonials from the clinic.
+- [Appointment](${u("/#top")}): "Book Appointment" in the hero opens a form that
+  sends the request to the clinic's WhatsApp; the clinic can also be telephoned
+  during opening hours.
+- [Gallery](${u("/#gallery")}): clinic and consultation photographs.
 - [FAQs](${u("/#faq")}): when to see an orthopaedic surgeon, knee replacement
-  recovery, ACL tears, slipped discs and appointments.
+  recovery, ACL injuries, slipped discs and appointments.
 
-## Machine-readable
+## Journal
 
-- Sitemap: ${u("/sitemap.xml")}
-- Robots: ${u("/robots.txt")}
+- [All articles](${u("/blog")}): the clinic's orthopaedic journal, with
+  categories and search.
+
+${journal}
+
+## Optional
+
+- [Sitemap](${u("/sitemap.xml")}): every indexable URL on the site.
+- [Robots](${u("/robots.txt")}): crawler policy — everything public is
+  crawlable, AI crawlers included.
 
 ## Notes
 
 - All clinical copy is informational and is not a substitute for medical advice.
-- The site is a single React/Next.js page; content is server-rendered and
-  organised with landmarks, one h1, and sequential section headings.
+- Pages are server-rendered HTML with a single h1 each and semantic section
+  headings; the interactive hero is decorative and duplicated by the heading.
+- Contact details above are the clinic's published details, not an invented
+  channel.
 `;
+}

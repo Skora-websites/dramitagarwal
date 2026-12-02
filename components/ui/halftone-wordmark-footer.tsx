@@ -13,6 +13,7 @@
 // is fetched: the faces come from the host page or the fallback stacks.
 
 import * as React from "react"
+import { BookLink } from "@/components/ui/BookLink"
 
 export interface HalftonePalette {
   /** The footer background. */
@@ -28,6 +29,8 @@ export type HalftonePreset = "night" | "paper" | "ember" | "cobalt"
 export interface FooterLink {
   label: string
   href?: string
+  /** Opens the appointment overlay instead of navigating. */
+  book?: boolean
 }
 
 export interface FooterColumn {
@@ -512,7 +515,11 @@ export default function HalftoneWordmarkFooter({
             <ul>
               {col.links.map((l) => (
                 <li key={l.label}>
-                  <a href={l.href || "#"}>{l.label}</a>
+                  {l.book ? (
+                    <BookLink>{l.label}</BookLink>
+                  ) : (
+                    <a href={l.href || "#"}>{l.label}</a>
+                  )}
                 </li>
               ))}
             </ul>

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
+import { BookLink } from "@/components/ui/BookLink";
 
 type ContactType = "website" | "phone" | "address";
 
@@ -68,7 +69,10 @@ export type CtaBandProps = {
   subtitle: string;
   callToAction: {
     text: string;
-    href: string;
+    /** External or on-site destination. Ignored when `book` is set. */
+    href?: string;
+    /** Opens the appointment overlay instead of navigating. */
+    book?: boolean;
   };
   backgroundImage: string;
   contactInfo: {
@@ -143,16 +147,30 @@ export function CtaBand({
             {subtitle}
           </p>
 
-          <a
-            className="cta-band-action"
-            href={callToAction.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-cta-reveal
-            style={{ "--i": 4 } as CSSProperties}
-          >
-            {callToAction.text} <span className="arrow" aria-hidden="true">↗</span>
-          </a>
+          {callToAction.book ? (
+            <BookLink
+              className="cta-band-action"
+              title="Book an appointment"
+              data-cta-reveal
+              style={{ "--i": 4 } as CSSProperties}
+            >
+              {callToAction.text}{" "}
+              <span className="arrow" aria-hidden="true">
+                ↗
+              </span>
+            </BookLink>
+          ) : (
+            <a
+              className="cta-band-action"
+              href={callToAction.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cta-reveal
+              style={{ "--i": 4 } as CSSProperties}
+            >
+              {callToAction.text} <span className="arrow" aria-hidden="true">↗</span>
+            </a>
+          )}
 
           <div className="cta-band-contact" data-cta-reveal style={{ "--i": 5 } as CSSProperties}>
             <a

@@ -3,13 +3,12 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import KineticGrid from "@/components/ui/kinetic-grid";
-import AppointmentModal from "@/components/AppointmentModal";
 import HalftoneHeroText from "@/components/ui/halftone-hero-text";
+import { openAppointment } from "@/lib/appointment";
 
 const HEADLINE_TEXT = "Meet Dr. Amit Aggrawal";
 
 export default function Hero() {
-  const [modalOpen, setModalOpen] = useState(false);
   // Canvas font strings can't use CSS variables, so resolve the next/font
   // Archivo Black family name once the stylesheet is live.
   const [fontFamily, setFontFamily] = useState(
@@ -68,12 +67,13 @@ export default function Hero() {
           <div className="hero-doctor-stage">
             <div className="hero-doctor-frame">
               <Image
-                src="/images/dr-amit-real-cutout.png"
+                src="/images/dr-amit-cutout.webp"
                 alt="Dr. Amit Aggrawal, Senior Orthopaedic Surgeon"
                 width={896}
                 height={1200}
                 priority
                 className="hero-doctor-img"
+                sizes="(max-width: 767px) 90vw, 40vw"
               />
             </div>
           </div>
@@ -84,7 +84,7 @@ export default function Hero() {
               <button
                 type="button"
                 className="btn btn--primary hero-book-btn"
-                onClick={() => setModalOpen(true)}
+                onClick={() => openAppointment()}
               >
                 Book Appointment <span className="arrow">→</span>
               </button>
@@ -107,12 +107,6 @@ export default function Hero() {
           </div>
         </div>
       </section>
-
-      {/* WhatsApp Pre-filled Appointment Modal */}
-      <AppointmentModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-      />
     </>
   );
 }

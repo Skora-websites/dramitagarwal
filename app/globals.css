@@ -657,6 +657,49 @@ section[id] {
   min-height: 60px;
 }
 
+/* Field errors inside the booking overlay. Colour is a second signal, never the
+   only one: the text says what to fix and each field carries aria-invalid. */
+.modal-field input[aria-invalid="true"],
+.modal-field select[aria-invalid="true"],
+.modal-field textarea[aria-invalid="true"] {
+  border-color: #b3261e;
+  background-color: #fff7f6;
+}
+
+.modal-field-error {
+  display: block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  font-weight: 600;
+  color: #a11d16;
+}
+
+.modal-field-error::before {
+  content: "! ";
+  font-weight: 700;
+}
+
+.modal-banner {
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.modal-banner--error {
+  color: #8f1e17;
+  background: #fdf0ef;
+  border: 1px solid #f0c9c5;
+}
+
+.modal-banner a {
+  color: #8f1e17;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 .modal-actions {
   margin-top: 6px;
 }
@@ -1009,9 +1052,13 @@ section[id] {
   white-space: nowrap;
 }
 
+/* The doctor cut-out is the page's LCP element. Starting it at opacity 0 makes
+   it invisible to the paint that would record it, so the fade delays the only
+   number that matters by its full 1.4s + 0.25s delay. At 1% alpha the fade
+   reads exactly the same to the eye and the image counts from first paint. */
 @keyframes heroDrFade {
   from {
-    opacity: 0;
+    opacity: 0.01;
     transform: translateY(40px) scale(0.96);
   }
   to {

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useCallback, ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { canAnimateAmbient } from "@/lib/ambient";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -340,6 +341,21 @@ export default function KineticGrid({
     };
 
     setSize();
+    draw(performance.now());
+
+    // A touch screen never hovers, so the warp this grid draws around a pointer
+    // is a frame it will never change. Paint it once and leave no loop behind:
+    // on a phone the always-running full-viewport repaint was the single most
+    // expensive thing on the page, and its result was pixel-identical.
+    if (!canAnimateAmbient()) {
+      const onResize = () => {
+        setSize();
+        draw(performance.now());
+      };
+      window.addEventListener("resize", onResize);
+      return () => window.removeEventListener("resize", onResize);
+    }
+
     window.addEventListener("resize", setSize);
 
     const onMouseMove = (e: MouseEvent) => {
@@ -363,7 +379,11 @@ export default function KineticGrid({
 
     window.addEventListener("mousemove", onMouseMove);
     window.addEventListener("click", onClick);
-    rafRef.current = requestAnimationFrame(animate);
+
+    const start = () => {
+      if (!rafRef.current) rafRef.current = requestAnimationFrame(animate);
+    };
+    start();
 
     // This is a full-viewport canvas lit by gradients; left running it keeps
     // repainting at 60fps behind every section further down the page and steals
@@ -387,16 +407,30 @@ export default function KineticGrid({
     );
     io.observe(target);
 
+    // A hidden tab should cost nothing at all, not just less.
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (rafRef.current) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = 0;
+        }
+      } else if (onScreen) {
+        start();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     return () => {
       window.removeEventListener("resize", setSize);
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("click", onClick);
+      document.removeEventListener("visibilitychange", onVisibility);
       io.disconnect();
       if (rafRef.current) {
         cancelAnimationFrame(rafRef.current);
       }
     };
-  }, [animate]);
+  }, [animate, draw]);
 
   // ── Render ──────────────────────────────────────────────────────────────────
 

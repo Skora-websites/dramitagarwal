@@ -1,11 +1,49 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { clinic } from "@/lib/content";
 
 interface AppointmentModalProps {
   isOpen: boolean;
   onClose: () => void;
+}
+
+const PHONE_HINT = "Please enter a valid mobile number — 8 to 15 digits, with the country code if outside India.";
+
+interface Errors {
+  name?: string;
+  phone?: string;
+  date?: string;
+}
+
+/**
+ * Validate what a human actually types, not what a regex wishes for: spaces,
+ * dashes, brackets and a leading + are all normal in a phone number.
+ */
+function validate(values: { name: string; phone: string; date: string }): Errors {
+  const errors: Errors = {};
+
+  const name = values.name.trim();
+  if (!name) errors.name = "Enter the patient's name.";
+  else if (name.length < 2) errors.name = "Enter the patient's full name.";
+  else if (name.length > 80) errors.name = "Please shorten the name to 80 characters or fewer.";
+
+  const digits = values.phone.replace(/[^\d]/g, "");
+  const allowed = /^[\d\s+()\-.]*$/.test(values.phone.trim());
+  if (!values.phone.trim()) errors.phone = "Enter a mobile number so the clinic can confirm the slot.";
+  else if (!allowed) errors.phone = "Use digits only, with an optional + and spaces.";
+  else if (digits.length < 8 || digits.length > 15) errors.phone = PHONE_HINT;
+
+  if (values.date) {
+    // A date input gives YYYY-MM-DD; compare as dates, not as strings.
+    const picked = new Date(`${values.date}T00:00:00`);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (Number.isNaN(picked.getTime())) errors.date = "Enter a valid date.";
+    else if (picked < today) errors.date = "Choose today or a later date — past dates cannot be booked.";
+  }
+
+  return errors;
 }
 
 export default function AppointmentModal({ isOpen, onClose }: AppointmentModalProps) {
@@ -15,6 +53,14 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
   const [slot, setSlot] = useState("Morning (10:00 AM – 1:00 PM)");
   const [specialty, setSpecialty] = useState("Joint Replacement (Knee / Hip)");
   const [notes, setNotes] = useState("");
+  const [errors, setErrors] = useState<Errors>({});
+  // Set when the browser refuses the new tab (pop-up blocker, in-app browser).
+  // Without this the patient fills the form and nothing happens at all.
+  const [handoffFailed, setHandoffFailed] = useState<string | null>(null);
+
+  const nameRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const dateRef = useRef<HTMLInputElement>(null);
 
   // Lock body scroll and handle ESC key
   useEffect(() => {
@@ -32,11 +78,14 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
     };
   }, [isOpen, onClose]);
 
+  // A reopened dialog starts clean; a half-filled one stays half filled.
+  useEffect(() => {
+    if (!isOpen) setHandoffFailed(null);
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
+  const buildWhatsAppUrl = () => {
     const formattedMessage = [
       `*Appointment Request — Noida Orthopaedic Clinic*`,
       `*Doctor:* Dr. Amit Aggrawal (Senior Orthopaedic Surgeon)`,
@@ -53,10 +102,43 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
       .filter(Boolean)
       .join("\n");
 
-    const whatsappUrl = `https://wa.me/${clinic.whatsapp}?text=${encodeURIComponent(formattedMessage)}`;
-    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    return `https://wa.me/${clinic.whatsapp}?text=${encodeURIComponent(formattedMessage)}`;
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const found = validate({ name, phone, date });
+    setErrors(found);
+    setHandoffFailed(null);
+
+    const firstBad = (["name", "phone", "date"] as const).find((key) => found[key]);
+    if (firstBad) {
+      const ref =
+        firstBad === "name" ? nameRef : firstBad === "phone" ? phoneRef : dateRef;
+      ref.current?.focus();
+      return;
+    }
+
+    const url = buildWhatsAppUrl();
+    const opened = window.open(url, "_blank", "noopener,noreferrer");
+    if (!opened) {
+      // Keep the dialog and the data; give them a link that always works.
+      setHandoffFailed(url);
+      return;
+    }
     onClose();
   };
+
+  const fieldError = (key: keyof Errors, inputId: string) =>
+    errors[key] ? (
+      <span className="modal-field-error" id={`${inputId}-error`} role="alert">
+        {errors[key]}
+      </span>
+    ) : null;
+
+  const describedBy = (key: keyof Errors, inputId: string) =>
+    errors[key] ? `${inputId}-error` : undefined;
 
   return (
     <div
@@ -88,30 +170,57 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
           </p>
         </div>
 
-        <form className="modal-form" onSubmit={handleSubmit}>
+        <form className="modal-form" onSubmit={handleSubmit} noValidate>
+          {handoffFailed ? (
+            <p className="modal-banner modal-banner--error" role="alert">
+              Your browser blocked the WhatsApp window. Nothing was sent yet —{" "}
+              <a href={handoffFailed} target="_blank" rel="noopener noreferrer">
+                open WhatsApp with your request
+              </a>{" "}
+              to finish booking.
+            </p>
+          ) : null}
+
           <div className="modal-form-grid">
             <div className="modal-field">
               <label htmlFor="modal-patient-name">Patient Full Name *</label>
               <input
                 id="modal-patient-name"
+                ref={nameRef}
                 type="text"
                 required
+                maxLength={80}
                 placeholder="e.g. Rahul Sharma"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                aria-invalid={errors.name ? "true" : undefined}
+                aria-describedby={describedBy("name", "modal-patient-name")}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+                }}
               />
+              {fieldError("name", "modal-patient-name")}
             </div>
 
             <div className="modal-field">
               <label htmlFor="modal-phone">Mobile / WhatsApp Number *</label>
               <input
                 id="modal-phone"
+                ref={phoneRef}
                 type="tel"
+                inputMode="tel"
                 required
+                maxLength={24}
                 placeholder="e.g. +91 98765 43210"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                aria-invalid={errors.phone ? "true" : undefined}
+                aria-describedby={describedBy("phone", "modal-phone")}
+                onChange={(e) => {
+                  setPhone(e.target.value);
+                  if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
+                }}
               />
+              {fieldError("phone", "modal-phone")}
             </div>
 
             <div className="modal-field">
@@ -134,10 +243,17 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
               <label htmlFor="modal-date">Preferred Date</label>
               <input
                 id="modal-date"
+                ref={dateRef}
                 type="date"
                 value={date}
-                onChange={(e) => setDate(e.target.value)}
+                aria-invalid={errors.date ? "true" : undefined}
+                aria-describedby={describedBy("date", "modal-date")}
+                onChange={(e) => {
+                  setDate(e.target.value);
+                  if (errors.date) setErrors((prev) => ({ ...prev, date: undefined }));
+                }}
               />
+              {fieldError("date", "modal-date")}
             </div>
 
             <div className="modal-field modal-field--full">
@@ -158,10 +274,16 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
               <textarea
                 id="modal-notes"
                 rows={2}
+                maxLength={500}
                 placeholder="Briefly describe pain duration, existing X-rays or MRI reports..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />
+              {notes.length > 400 ? (
+                <span className="admin-hint">
+                  {notes.length}/500 — shorter notes are easier for the clinic to read.
+                </span>
+              ) : null}
             </div>
           </div>
 
@@ -173,14 +295,8 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
           </div>
 
           <div className="modal-foot-alt">
-            <span>Prefer online web booking?</span>{" "}
-            <a
-              href="https://noidaorthopedicclinic.com/booking.php"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Open Noida Orthopedic Clinic Portal ↗
-            </a>
+            <span>Prefer to speak to the clinic?</span>{" "}
+            <a href={clinic.phoneHref}>{clinic.phone}</a>
           </div>
         </form>
       </div>
