@@ -73,13 +73,34 @@ function writeSync<T>(collection: Collection, value: T): void {
   fs.renameSync(tmp, target);
 }
 
+/**
+ * Seed fallbacks kept for the life of the process.
+ *
+ * A demo or preview deployment often has no `data/cms/` (the folder is
+ * git-ignored) and a read-only filesystem, so the seed cannot be persisted.
+ * Caching it here means the dynamic sections — the blog index, article pages,
+ * gallery, settings, the sitemap — still render the clinic's real content on
+ * every request, with stable ids, instead of failing on a write they cannot do.
+ */
+const fallbacks = new Map<Collection, unknown>();
+
 /** Read a collection, seeding it from the site content if it is missing. */
 export function read<T>(collection: Collection): T {
   const existing = readSync<T>(collection);
   if (existing !== null) return existing;
 
+  const cached = fallbacks.get(collection);
+  if (cached !== undefined) return cached as T;
+
   const seeded = seed(collection) as T;
-  writeSync(collection, seeded);
+  fallbacks.set(collection, seeded);
+
+  try {
+    writeSync(collection, seeded);
+  } catch {
+    // Read-only host: serve the seed from memory and let the admin panel be
+    // the only thing that reports persistence trouble.
+  }
   return seeded;
 }
 
@@ -400,8 +421,9 @@ export function getBlogs(): BlogRecord[] {
   const { posts, changed } = migratePosts(read<BlogRecord[]>("blogs"));
   if (changed) {
     // Fire and forget: the queue serialises it, and the in-memory value returned
-    // here is already the migrated one.
-    void write<BlogRecord[]>("blogs", posts);
+    // here is already the migrated one. A read-only host rejects the write, and
+    // a rejection nobody handles would take the process down.
+    void write<BlogRecord[]>("blogs", posts).catch(() => undefined);
   }
   return posts;
 }

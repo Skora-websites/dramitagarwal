@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { openAppointment } from "@/lib/appointment";
-import { BookLink } from "@/components/ui/BookLink";
 
 const MOBILE_BREAKPOINT = 900;
 
@@ -73,9 +72,14 @@ export default function Navbar() {
             >
               Blog
             </Link>
-            <BookLink className="nav-link">
-              Contact Us
-            </BookLink>
+            <a
+              href="https://noidaorthopedicclinic.com/contact-us.php"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="nav-link nav-link--external"
+            >
+              Contact Us <span className="nav-arrow" aria-hidden="true">↗</span>
+            </a>
           </nav>
 
           {/* Book Appointment CTA on Right */}
@@ -126,13 +130,16 @@ export default function Navbar() {
               </Link>
             </li>
             <li>
-              <BookLink
+              <a
                 className="mobile-link"
-                onBeforeOpen={() => setOpen(false)}
+                href="https://noidaorthopedicclinic.com/contact-us.php"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setOpen(false)}
               >
-                Contact Us
+                Contact Us ↗
                 <span>03</span>
-              </BookLink>
+              </a>
             </li>
           </ul>
 
