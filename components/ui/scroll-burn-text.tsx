@@ -9,6 +9,13 @@ export interface ScrollBurnTextProps {
    * lens and burns off, uncovering the next one standing behind it.
    */
   sections: string[];
+  /**
+   * One picture per block, in the same order. A picture stands behind its copy,
+   * opening small and growing to fill the frame as that copy is read, then
+   * dissolving into the next one as the copy burns. Leave an entry out and that
+   * block keeps the flat ground.
+   */
+  images?: (string | undefined)[];
   /** Line shown on the opening frame, before the first block is close enough to read. Fades out on the first flick of scroll. */
   hint?: React.ReactNode;
   /** Scroll distance each block gets. Taller is slower. Default `"100svh"`. */
@@ -52,6 +59,14 @@ const NEAR = 0.25;
  * own opacity, which has to be a literal so the stylesheet can see the class.
  */
 const RAMP = 0.09;
+
+/** How much of the frame a picture fills when it first opens. */
+const SHOT_FROM = 0.55;
+/** Corner rounding it carries while small, in px — it squares off as it grows. */
+const SHOT_RADIUS = 26;
+
+/** Ease for the picture's growth: quick off the mark, slow into rest. */
+const easeOut = (v: number) => 1 - (1 - v) ** 3;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -100,6 +115,7 @@ function useReducedMotion() {
 
 export function ScrollBurnText({
   sections,
+  images = [],
   hint = "scroll down",
   runway = "100svh",
   container,
@@ -111,6 +127,7 @@ export function ScrollBurnText({
   const counterRef = React.useRef<HTMLDivElement>(null);
   const hintRef = React.useRef<HTMLDivElement>(null);
   const blockRefs = React.useRef<(HTMLParagraphElement | null)[]>([]);
+  const shotRefs = React.useRef<(HTMLSpanElement | null)[]>([]);
 
   const count = sections.length;
 
@@ -164,6 +181,9 @@ export function ScrollBurnText({
     // nothing, which keeps the style engine from re-resolving a few hundred
     // glyphs on every scroll tick.
     const painted: { vis: string; alpha: number; scale: number }[] = [];
+    // Same idea for the pictures: one object per shot, rewritten only when the
+    // numbers actually move.
+    const paintedShots: { alpha: number; scale: number }[] = [];
     let active = -1;
     let raf = 0;
 
@@ -244,10 +264,50 @@ export function ScrollBurnText({
         }
       });
 
+      // The picture behind each block. It opens at a fraction of the frame as
+      // its copy comes forward, grows to fill it by the time the copy is read,
+      // and dissolves as that copy burns — so the scene turns over with the
+      // text instead of beside it. A block with no picture is skipped.
+      shotRefs.current.forEach((shot, i) => {
+        if (!shot) return;
+        const q = t - i;
+        // The opening offset is the one the copy gets, so the first picture is
+        // already on the frame that pins rather than blooming out of flat navy
+        // a beat later.
+        const add = clamp01((q + LEAD + OPEN) / 0.4);
+        const fade = 1 - clamp01((q - BURN_AT) / (1 - BURN_AT));
+        const alpha = add * fade;
+        const last = paintedShots[i] ?? { alpha: -1, scale: -1 };
+
+        if (alpha <= 0.001) {
+          if (last.alpha !== 0) {
+            shot.style.opacity = "0";
+            last.alpha = 0;
+          }
+          paintedShots[i] = last;
+          return;
+        }
+
+        if (Math.abs(alpha - last.alpha) > 0.002) {
+          shot.style.opacity = `${alpha}`;
+          last.alpha = alpha;
+        }
+
+        const grow = easeOut(clamp01((q + LEAD) / (1 + LEAD)));
+        const scale = SHOT_FROM + (1 - SHOT_FROM) * grow;
+        if (Math.abs(scale - last.scale) > 0.0005) {
+          shot.style.transform = `scale(${scale})`;
+          shot.style.borderRadius = `${SHOT_RADIUS * (1 - grow)}px`;
+          last.scale = scale;
+        }
+        paintedShots[i] = last;
+      });
+
       // Off by the time the first block is anywhere near readable.
       if (hintRef.current) {
         hintRef.current.style.opacity = `${clamp01(1 - p / 0.08)}`;
       }
+
       if (active !== front) {
         active = front;
         if (counterRef.current) {
@@ -296,9 +356,18 @@ export function ScrollBurnText({
       <div className={cn("sbt-root sbt-root--static", className)}>
         <div className="sbt-static-grid">
           {sections.map((body, i) => (
-            <p key={i} className={cn(column, "sbt-column--static")}>
-              {body}
-            </p>
+            <div key={i} className="sbt-static-block">
+              {images[i] ? (
+                <img
+                  src={images[i]}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="sbt-static-img"
+                />
+              ) : null}
+              <p className={cn(column, "sbt-column--static")}>{body}</p>
+            </div>
           ))}
         </div>
       </div>
@@ -313,6 +382,32 @@ export function ScrollBurnText({
         className="sbt-runway"
       >
         <div ref={frameRef} className="sbt-frame">
+          {/* Pictures first, so the copy and the grain always paint over them. */}
+          <div className="sbt-shots" aria-hidden="true">
+            {sections.map((_, i) =>
+              images[i] ? (
+                <span
+                  key={i}
+                  ref={(node) => {
+                    shotRefs.current[i] = node;
+                  }}
+                  className="sbt-shot"
+                >
+                  <img
+                    src={images[i]}
+                    alt=""
+                    loading={i === 0 ? "eager" : "lazy"}
+                    decoding="async"
+                    className="sbt-shot-img"
+                  />
+                </span>
+              ) : null,
+            )}
+          </div>
+          {/* The veil that keeps white type legible over a photograph, tinted
+              to the section's navy so the frame still reads as one surface. */}
+          <div className="sbt-scrim" aria-hidden="true" />
+
           <div
             ref={counterRef}
             className="sbt-counter"

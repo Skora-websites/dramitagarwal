@@ -1,14 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import type { BlogPostFull } from "@/lib/blog-content";
 
 /**
- * Home journal block. The three posts come from /admin (data/home-articles.json),
- * so whatever the clinic picks there is what appears here.
+ * Home journal block. Three cards, marked up with the /blog listing's own
+ * card classes (blog-grid / blog-post-card), so the front page and the
+ * journal index share one card design instead of drifting apart.
+ *
+ * The posts come from /admin (data/home-articles.json), padded with the
+ * newest pieces — see lib/home-articles.ts.
  */
 export default function ArticlesSection({ posts }: { posts: BlogPostFull[] }) {
-  const [first, feature, third] = posts;
-  if (!first || !feature || !third) return null;
+  if (!posts.length) return null;
 
   return (
     <section className="home-article" id="journal">
@@ -21,76 +25,49 @@ export default function ArticlesSection({ posts }: { posts: BlogPostFull[] }) {
                 <h2>Orthopaedic Insights &amp; Joint Health</h2>
               </div>
             </div>
-            <div className="home-article-card-block anim-stagger">
-              <div className="home-article-cards-wrapper">
+            <div className="blog-grid home-article-grid">
+              {posts.map((post, index) => (
                 <Link
-                  href={`/blog/${first.slug}`}
-                  aria-label={first.title}
-                  className="article-card w-inline-block"
+                  href={`/blog/${post.slug}`}
+                  key={post.slug}
+                  className="blog-post-card"
+                  style={
+                    { "--reveal-delay": `${index * 60}ms` } as CSSProperties
+                  }
                 >
-                  <div className="article-card-image-block">
-                    <Image
-                      src={first.image}
-                      alt={first.title}
-                      fill
-                      sizes="(max-width: 767px) 92vw, 420px"
-                      className="article-image"
-                    />
-                  </div>
-                  <div className="article-card-content-block">
-                    <div className="article-card-date">{first.date}</div>
-                    <div className="article-card-title">{first.title}</div>
-                    <div className="article-card-description">
-                      {first.excerpt}
+                  {post.image ? (
+                    <div className="blog-post-image-block">
+                      <Image
+                        src={post.image}
+                        alt={post.title}
+                        fill
+                        sizes="(max-width: 767px) 92vw, (max-width: 1199px) 45vw, 380px"
+                        className="blog-post-image"
+                      />
+                    </div>
+                  ) : null}
+                  <div className="blog-post-body">
+                    <div className="blog-card-meta">
+                      <span className="blog-pill">{post.category}</span>
+                      <span className="blog-card-dot" aria-hidden="true" />
+                      <span className="blog-card-read">{post.readTime}</span>
+                    </div>
+                    <h3 className="blog-post-title">{post.title}</h3>
+                    <p className="blog-post-excerpt">{post.excerpt}</p>
+                    <div className="blog-author-row is-compact">
+                      <div className="blog-author-avatar avatar-initials">
+                        AA
+                      </div>
+                      <div className="blog-author-details">
+                        <div className="blog-author-name">
+                          Dr. Amit Aggrawal
+                        </div>
+                        <div className="blog-author-tag">{post.date}</div>
+                      </div>
                     </div>
                   </div>
                 </Link>
-              </div>
-              <div className="home-article-cards-wrapper feature-card">
-                <Link
-                  href={`/blog/${feature.slug}`}
-                  aria-label={feature.title}
-                  className="home-article-feature-card w-inline-block"
-                >
-                  <div className="article-feature-card-image-block anim-clip">
-                    <Image
-                      src={feature.image}
-                      alt={feature.title}
-                      fill
-                      sizes="(max-width: 767px) 92vw, 620px"
-                      className="article-image"
-                    />
-                    <div className="article-card-overlay" />
-                  </div>
-                  <div className="article-feature-card-title-block">
-                    <div>{feature.title}</div>
-                  </div>
-                </Link>
-              </div>
-              <div className="home-article-cards-wrapper">
-                <Link
-                  href={`/blog/${third.slug}`}
-                  aria-label={third.title}
-                  className="article-card w-inline-block"
-                >
-                  <div className="article-card-image-block">
-                    <Image
-                      src={third.image}
-                      alt={third.title}
-                      fill
-                      sizes="(max-width: 767px) 92vw, 420px"
-                      className="article-image"
-                    />
-                  </div>
-                  <div className="article-card-content-block">
-                    <div className="article-card-date">{third.date}</div>
-                    <div className="article-card-title">{third.title}</div>
-                    <div className="article-card-description">
-                      {third.excerpt}
-                    </div>
-                  </div>
-                </Link>
-              </div>
+              ))}
             </div>
           </div>
         </div>

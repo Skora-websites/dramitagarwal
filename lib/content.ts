@@ -139,49 +139,114 @@ export const procedures = [
   },
 ];
 
-export const testimonials = [
+/* ------------------------------------------------------------------
+   Patient reviews
+
+   Transcribed word for word from the clinic's public Google reviews — no
+   invented copy and no invented occupations. Every card links to that
+   review's own Google permalink, where the full text can be read; the
+   cards themselves clamp long reviews with an ellipsis.
+   ------------------------------------------------------------------ */
+
+export type ClinicReview = {
+  /** Google display name, exactly as published. */
+  name: string;
+  /** The review itself, as written. */
+  quote: string;
+  /** Google's own timestamp for it, as shown on the listing. */
+  date: string;
+  /** Permalink to this review on Google. */
+  href: string;
+};
+
+export const clinicReviews: ClinicReview[] = [
   {
-    name: "Shailendra Kumar",
-    tag: "Knee pain · Long-term care",
+    name: "Tahir Zafar",
+    date: "2 weeks ago",
+    href: "https://share.google/U2QqE2UzjBmWQqRSY",
     quote:
-      "My mother had joint pain for many years. We visited many hospitals and doctors without relief. After years of suffering I consulted Dr Amit — though I did not believe this could be cured. After a month of treatment there was a miraculous improvement. She has been on treatment for three years and is now well.",
+      "Dr. Amit Agarwal is a very good orthopedic doctor. Having more than 18 plus years of experience. Doctor sahab is friendly, approachable and listens to his patients carefully. His way of explaining things is excellent. Truly a great doctor. Doctor sahab done more than 8000 plus successful surgeries. Highly recommended. ",
   },
   {
-    name: "Pankaj Bharti",
-    tag: "Collar bone & ligament fracture",
+    name: "archana singh",
+    date: "2 months ago",
+    href: "https://share.google/LkWFDPWoN75k1QDrM",
     quote:
-      "I went for my collar bone and left ligament fracture. He discussed my problem very politely and treated me very well. He solved my collar bone issue with medicines and supporting belts, and operated my ligament very well. He is one of the best doctors I have met.",
+      "I am extremely happy and grateful with the treatment I received. I had been suffering from osteomalacia for more than two years, and within just two months of starting the treatment, I saw remarkable improvement and was able to recover. I am truly thankful to the doctor for the proper diagnosis, effective treatment, and medicines prescribed. I highly appreciate the doctor’s care and guidance throughout my treatment. ",
   },
   {
-    name: "Shivam Upadhyay",
-    tag: "MPFL reconstruction",
+    name: "Sumit Kumar",
+    date: "8 months ago",
+    href: "https://share.google/19bURqsixiquiH8ST",
     quote:
-      "I was operated on at SJM Hospital for an MPFL injury and a dislocated patella. The operation was done arthroscopically and I am now in a normal condition — back to my job and daily routine. Thank you, Amit sir, for making my life normal again.",
+      "Excellent experience with Dr. Amit Agrawal for my ACL ligament reconstruction and Miniscus repair surgery. The procedure was smooth, and he explained everything clearly. Very professional and supportive throughout my recovery. Highly recommended.” ⭐ ",
   },
   {
-    name: "Anoop Kumar Tripathi",
-    tag: "Meniscal tear · PRP",
+    name: "Aarti Seshadri",
+    date: "a month ago",
+    href: "https://share.google/afqiwLtN9YEfzRFA0",
     quote:
-      "Good experience. I was injected with GFC in the knee for a grade 1 meniscus tear. I got relief in just five days and almost complete relief within a week. A very seasoned doctor.",
+      "I took my mother to Dr Amit for knee pain, and the treatment was really effective. The doctor gave her an injection, and she experienced relief almost immediately. We are very satisfied with the treatment and grateful for the doctor’s care. ",
   },
   {
-    name: "Harsh Kumar",
-    tag: "PCL / LCL treatment",
+    name: "Khushi Sharma",
+    date: "a month ago",
+    href: "https://share.google/fMeCWw8vKiWwptPs9",
     quote:
-      "The best orthopaedic doctor in Noida. I took PCL and LCL treatment with Dr Amit Agarwal and saw the best improvement. Well satisfied from the treatment.",
+      "My acl reconstruction done by dr amit Aggrawal Just after 20 days I am quite ok Physio ongoing ",
   },
   {
-    name: "Rohit Singh",
-    tag: "Orthopaedic consultation",
+    name: "Moni Rithik",
+    date: "4 months ago",
+    href: "https://share.google/VJNb63EHMGyTw2tOH",
     quote:
-      "Dr. Amit Aggrawal is one of the best and most trusted orthopaedic doctors in Noida.",
+      "I am deeply grateful to Dr. Amit Aggrawal for giving me a new lease on life. After my initial femur nailing surgery failed, I suffered for almost a year with persistent pain and delayed healing. Dr. Aggrawal carefully evaluated my case and performed a revision surgery using a nail and plate fixation. The results were remarkable. My fracture achieved solid union within just 3 months, ending the one-year agony I had been living with. His expertise in handling complex revision fracture cases, clear communication, and compassionate care made a huge difference throughout my recovery. I highly recommend Dr. Amit Aggrawal to anyone dealing with difficult orthopedic problems, especially failed fracture surgeries. Thank you, doctor, for restoring my mobility and confidence. ",
+  },
+  {
+    name: "Ashutosh Kumar",
+    date: "6 months ago",
+    href: "https://share.google/AdBtrAGNMKhKlR98w",
+    quote:
+      "I, Ashutosh Kumar, was admitted with a fracture of the right calcaneus and underwent Essex Lopresti reduction with C.C. screw fixation, bone grafting, and arthroscopy on 25/03/2026 under spinal anesthesia. The surgery was performed by Dr. Amit Aggrawal, and I am extremely satisfied with the entire course of treatment and care provided. Dr. Amit Aggrawal demonstrated exceptional surgical skill, precision, and professionalism. He explained the procedure clearly, addressed all my concerns patiently, and ensured I was comfortable and confident before the surgery. The operation was conducted smoothly, and my recovery in the hospital was well monitored with clear post-operative guidance. His expertise, calm approach, and commitment to patient care truly stood out. I am grateful for his dedication and highly recommend Dr. Amit Aggrawal to anyone seeking expert orthopedic treatment. He is a highly skilled surgeon and a compassionate doctor. Thank you, Doctor, for your excellent work and support throughout my treatment. ",
+  },
+  {
+    name: "BALKARAN SINGH",
+    date: "2 months ago",
+    href: "https://share.google/CfYdgi1AjdAlUFTr6",
+    quote:
+      "Just want to share my experience of arthroscopic acl reconstruction with Dr Amit Agrawal by far the most calm, humble dr I met... My acl was reconstruction with all inside technique using button on both side, Dr Amit showed me and shared me all video of graft and infact shown me the live surgery in between.... Just i would recommend any one suffering from sports injury should meet him.. ",
+  },
+  {
+    name: "Guruji Ka Shukrana",
+    date: "Edited a year ago",
+    href: "https://share.google/4nIr4W9NehuzSN6Jz",
+    quote:
+      "I recently underwent surgery for a wrist fracture, and I couldn’t be more grateful for the excellent care I received. From the moment I arrived, the entire team was attentive, supportive, and highly professional. My surgeon Dr Amit Aggarwal clearly explained the procedure, risks, and expected recovery timeline, which helped ease my anxiety. The operation itself went smoothly, and the post-operative care was exceptional. The nursing staff regularly checked on my comfort, ensured my pain was well-managed, and provided clear instructions for home care. My follow-up appointments have been thorough, and my recovery has progressed before the predicted time. Overall, I feel confident and well taken care of. I highly recommend Dr Amit Aggarwal to anyone needing orthopedic surgery or fracture management. ",
+  },
+  {
+    name: "cbgautam azm",
+    date: "2 months ago",
+    href: "https://share.google/AVOk0jdKaTuQ1fXoF",
+    quote:
+      "Dr.Amit Agrawal is the best, love this man, he gave me back my life, he and his staff are so professional and organized everything went like clockwork... Results of the operation were better than I expected. My mobility is back. — for ACL surgery, same technique used for joint replacement rehab. ",
+  },
+  {
+    name: "Ashok Kumar",
+    date: "3 weeks ago",
+    href: "https://share.google/FpjbvFbCoH064HjuZ",
+    quote:
+      "I was having shoulder pain for 6 months and after mri it was diagnosed complete rotator cuff tear, which got operated by arthroscopic double row cuff repair method by best sports surgeon, dr amit aggrwal, in kailash noida 71 and in two months all movements achieved, kailash 71 is a good hospital with smooth process of tpa approval and surgery and discharge along with dr amit whome I know from long back who is a gem of a person, humble and skilled ",
   },
 ];
 
-/* ------------------------------------------------------------------
-   Dr. Arden-style home sections (About / Services / Case studies /
-   Reviews / Appointment / Articles / FAQ)
-   ------------------------------------------------------------------ */
+/** The clinic's standing on Google, as shown on the listing header. */
+export const reviewRating = { score: "4.9", count: "420" };
+
+/** The review the section leads with: the freshest five-star story. */
+export const reviewHero = clinicReviews[0];
+
+/** Everything else rides the marquee strip. */
+export const reviewMarquee = clinicReviews.slice(1);
 
 export const aboutStats = [
   {
@@ -227,89 +292,40 @@ export const aboutPoints = [
   },
 ];
 
+/**
+ * A short excerpt of a real Google review for each service, keyed by the
+ * service title. Spine Surgery has no matching review yet, so that card
+ * simply shows its photograph — better a gap than a borrowed quote.
+ */
 export const serviceReviews: Record<
   string,
-  { quote: string; name: string; tag: string; initials: string }
+  { quote: string; name: string; href: string }
 > = {
   "Joint Replacement": {
-    quote:
-      "After years of joint pain, my mother finally walked comfortably again.",
-    name: "Shailendra Kumar",
-    tag: "Long-term patient",
-    initials: "SK",
-  },
-  "Spine Surgery": {
-    quote:
-      "My back pain was explained clearly, and the recovery plan was realistic.",
-    name: "Deepak Verma",
-    tag: "IT Professional",
-    initials: "DV",
+    quote: "I took my mother to Dr Amit for knee pain, and the treatment was really effective. The doctor gave her an injection, and she experienced relief almost immediately. We are very satisfied…",
+    name: "Aarti Seshadri",
+    href: "https://share.google/afqiwLtN9YEfzRFA0",
   },
   "Sports Injury": {
-    quote:
-      "I was back on the field within months of my ACL reconstruction.",
-    name: "Shivam Upadhyay",
-    tag: "State-level Footballer",
-    initials: "SU",
+    quote: "Excellent experience with Dr. Amit Agrawal for my ACL ligament reconstruction and Miniscus repair surgery. The procedure was smooth, and he explained everything clearly. Very professional…",
+    name: "Sumit Kumar",
+    href: "https://share.google/19bURqsixiquiH8ST",
   },
-  Arthroscopy: {
-    quote:
-      "Keyhole surgery, small scars, and I was walking the very next day.",
-    name: "Rohit Singh",
-    tag: "Teacher",
-    initials: "RS",
+  "Arthroscopy": {
+    quote: "I was having shoulder pain for 6 months and after mri it was diagnosed complete rotator cuff tear, which got operated by arthroscopic double row cuff repair method by best sports surgeon…",
+    name: "Ashok Kumar",
+    href: "https://share.google/FpjbvFbCoH064HjuZ",
   },
   "Complex Trauma": {
-    quote:
-      "A bad road accident fracture fixed perfectly — no complications since.",
-    name: "Pankaj Bharti",
-    tag: "Warehouse Supervisor",
-    initials: "PB",
+    quote: "I am deeply grateful to Dr. Amit Aggrawal for giving me a new lease on life. After my initial femur nailing surgery failed, I suffered for almost a year with persistent pain and delayed…",
+    name: "Moni Rithik",
+    href: "https://share.google/VJNb63EHMGyTw2tOH",
   },
-};
-
-export const reviewMarquee = [
-  {
-    size: "small" as const,
-    quote:
-      "From the first consultation, I felt understood. The experience was calm, professional and reassuring.",
-    name: "Rohit Singh",
-    tag: "Teacher",
-    initials: "RS",
+  "Regenerative & PRP Care": {
+    quote: "I am extremely happy and grateful with the treatment I received. I had been suffering from osteomalacia for more than two years, and within just two months of starting the treatment, I saw…",
+    name: "archana singh",
+    href: "https://share.google/LkWFDPWoN75k1QDrM",
   },
-  {
-    size: "large" as const,
-    quote:
-      "I went for my collar bone and left ligament fracture. He discussed my problem very politely and treated me very well. One of the best doctors I have met.",
-    name: "Pankaj Bharti",
-    tag: "Warehouse Supervisor",
-    initials: "PB",
-  },
-  {
-    size: "small" as const,
-    quote:
-      "I was injected with GFC in the knee for a grade 1 meniscus tear. Relief within a week. A very seasoned doctor.",
-    name: "Anoop Kumar Tripathi",
-    tag: "Meniscal tear · PRP",
-    initials: "AT",
-  },
-  {
-    size: "large" as const,
-    quote:
-      "The operation was done arthroscopically and I am now in a normal condition — back to my job and daily routine. Thank you, Amit sir.",
-    name: "Shivam Upadhyay",
-    tag: "MPFL reconstruction",
-    initials: "SU",
-  },
-];
-
-export const reviewHero = {
-  quote:
-    "My mother had joint pain for many years. We visited many hospitals and doctors without relief. After a month of treatment with Dr. Amit there was a miraculous improvement — she has been well for three years now.",
-  name: "Shailendra Kumar",
-  tag: "Knee pain · Long-term care",
-  initials: "SK",
-  rating: "4.8",
 };
 
 /* ------------------------------------------------------------------

@@ -69,7 +69,8 @@ Each of these is described on the clinic page under Specialities.
 
 ## Patient information
 
-- [Patient stories](${u("/#stories")}): written testimonials from the clinic.
+- [Patient stories](${u("/#stories")}): reviews written by patients on Google,
+  each linking back to the review it quotes.
 - [Appointment](${u("/#top")}): "Book Appointment" in the hero opens a form that
   sends the request to the clinic's WhatsApp; the clinic can also be telephoned
   during opening hours.

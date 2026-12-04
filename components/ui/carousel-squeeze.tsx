@@ -127,6 +127,13 @@ export type SqueezeCarouselProps = {
   autoplay?: boolean;
   /** Milliseconds a panel stays open under autoplay. Default `6000`. */
   interval?: number;
+  /**
+   * Where a slide's title sits. `"below"` (the default) prints it in the copy
+   * block under the strip; `"inside"` floats it in the bottom-left corner of
+   * the card and shows it only while that card is open or grown under the
+   * pointer, leaving nothing under the strip.
+   */
+  caption?: "below" | "inside";
   /** Show the two arrow buttons. Default `true`. */
   controls?: boolean;
   /** Fill behind the button, the arrows and the focus ring. Defaults to the site's forest ink. */
@@ -162,6 +169,7 @@ export function SqueezeCarousel({
   hoverGrow = true,
   autoplay = false,
   interval = 6000,
+  caption = "below",
   controls = true,
   accent = "var(--sq-accent, var(--forest, #0a2540))",
   accentForeground = "var(--sq-accent-foreground, #f5f9fd)",
@@ -359,6 +367,11 @@ export function SqueezeCarousel({
 
   /* --- render ----------------------------------------------------------- */
 
+  // With the title living in the card, the copy block is only needed when a
+  // slide still has a description or a button to print.
+  const hasCopy =
+    caption === "below" || slides.some((slide) => slide.description || slide.action);
+
   const slat = size(slatWidth);
   const shares = hoverGrow && hover >= 0 && hover <= 3 && !reduced ? null : SHARES;
 
@@ -449,13 +462,23 @@ export function SqueezeCarousel({
                 role="tab"
                 id={`${ids}-tab-one-${i}`}
                 aria-selected={i === simpleIndex}
-                aria-controls={`${ids}-panel`}
+                aria-controls={hasCopy ? `${ids}-panel` : undefined}
                 aria-label={slide.title}
                 tabIndex={i === simpleIndex ? 0 : -1}
                 onClick={() => setSimpleIndex(i)}
                 className={cn("sq-panel sq-panel--single", panelClassName)}
               >
                 <Picture slide={slide} />
+
+                {caption === "inside" && (
+                  <span
+                    aria-hidden="true"
+                    className="sq-caption"
+                    style={{ opacity: i === simpleIndex ? 1 : 0 }}
+                  >
+                    <span className="sq-caption-title">{slide.title}</span>
+                  </span>
+                )}
 
                 {slide.overlay && (
                   <span
@@ -499,7 +522,7 @@ export function SqueezeCarousel({
                 role="tab"
                 id={`${ids}-tab-${card.key}`}
                 aria-selected={front}
-                aria-controls={`${ids}-panel`}
+                aria-controls={hasCopy ? `${ids}-panel` : undefined}
                 aria-label={slide.title}
                 tabIndex={front ? 0 : -1}
                 onMouseMove={() => hoverGrow && setHover(col)}
@@ -521,6 +544,21 @@ export function SqueezeCarousel({
               >
                 <Picture slide={slide} />
 
+                {caption === "inside" && (
+                  <span
+                    aria-hidden="true"
+                    className="sq-caption"
+                    style={{
+                      opacity:
+                        front || (hoverGrow && !reduced && hover === col)
+                          ? 1
+                          : 0,
+                    }}
+                  >
+                    <span className="sq-caption-title">{slide.title}</span>
+                  </span>
+                )}
+
                 {slide.overlay && (
                   <span
                     aria-hidden="true"
@@ -540,37 +578,41 @@ export function SqueezeCarousel({
       </div>
       )}
 
-      <div id={`${ids}-panel`} role="tabpanel" aria-live="polite" className="sq-copy">
-        {slides.map((slide, i) => {
-          const shown = i === active;
+      {hasCopy && (
+        <div id={`${ids}-panel`} role="tabpanel" aria-live="polite" className="sq-copy">
+          {slides.map((slide, i) => {
+            const shown = i === active;
 
-          return (
-            <div
-              key={slide.id ?? i}
-              aria-hidden={!shown}
-              className="sq-slide"
-              style={{
-                opacity: shown ? 1 : 0,
-                visibility: shown ? "visible" : "hidden",
-                pointerEvents: shown ? "auto" : "none",
-                transition: `opacity var(--sq-ms) var(--sq-ease), visibility var(--sq-ms)`,
-              }}
-            >
-              <p className="sq-text">
-                <span className="sq-slide-title">{slide.title}</span>
-                {slide.description && (
-                  <>
-                    {" "}
-                    <span className="sq-slide-desc">{slide.description}</span>
-                  </>
-                )}
-              </p>
+            return (
+              <div
+                key={slide.id ?? i}
+                aria-hidden={!shown}
+                className="sq-slide"
+                style={{
+                  opacity: shown ? 1 : 0,
+                  visibility: shown ? "visible" : "hidden",
+                  pointerEvents: shown ? "auto" : "none",
+                  transition: `opacity var(--sq-ms) var(--sq-ease), visibility var(--sq-ms)`,
+                }}
+              >
+                <p className="sq-text">
+                  {caption === "below" && (
+                    <span className="sq-slide-title">{slide.title}</span>
+                  )}
+                  {slide.description && (
+                    <>
+                      {caption === "below" ? " " : null}
+                      <span className="sq-slide-desc">{slide.description}</span>
+                    </>
+                  )}
+                </p>
 
-              {slide.action && <Action slide={slide} shown={shown} />}
-            </div>
-          );
-        })}
-      </div>
+                {slide.action && <Action slide={slide} shown={shown} />}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

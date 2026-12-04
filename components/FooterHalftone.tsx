@@ -111,11 +111,19 @@ export default function FooterHalftone() {
       meta="©2026 · Sector 26, Noida"
       columns={COLUMNS}
       socials={SOCIALS}
-      palette={{ background: "#0a2540", ink: "#edf3fa", warm: "#f2a65a" }}
+      palette={{
+        background: "#d9e6f5",
+        backgroundTo: "#b7cde9",
+        ink: "#0a2540",
+        warm: "#2e66c4",
+      }}
       fontFamily={family}
       fontWeight={400}
       monoFamily={SANS_FALLBACK}
-      height="clamp(380px, 62vh, 520px)"
+      /* A little taller than it was: the wordmark is now held clear of the
+         socials row, and on a phone the old 520px cap left the word a sliver
+         once that clearance was paid for. */
+      height="clamp(420px, 66svh, 560px)"
     />
   );
 }

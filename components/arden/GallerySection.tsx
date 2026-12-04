@@ -33,6 +33,9 @@ export default function GallerySection() {
             slatWidth={24}
             radius={16}
             duration={1000}
+            caption="inside"
+            autoplay
+            interval={4500}
           />
         </div>
       </div>

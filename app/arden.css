@@ -583,102 +583,21 @@ strong {
   text-align: center;
 }
 
-.home-article-cards-wrapper.feature-card {
-  width: 100%;
-  max-width: 500px;
+/* The home journal reuses the /blog card design (.blog-grid +
+   .blog-post-card). Only the blog listing's own top margin is dropped here —
+   the section's flex gap already spaces the header from the row — and the row
+   is kept at three across until the blog grid's 991px break, where one column
+   reads better than two cards plus an orphan underneath. */
+.home-article-grid {
+  margin-top: 0;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 }
 
-.article-card {
-  width: 100%;
-  max-width: 421px;
-  height: 500px;
-  padding: var(--_spacing---padding--padding-xl) var(--_spacing---padding--padding-xl) var(--_spacing---padding--padding-3xl);
-  grid-row-gap: var(--_spacing---spacing--spacing-xl);
-  background-color: var(--background-color--bg-color-02);
-  border-radius: 16px;
-  flex-flow: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  text-decoration: none;
-  display: flex;
-}
-
-.article-card-image-block {
-  border-radius: 14px;
-  width: 100%;
-  height: 300px;
-  position: relative;
-  overflow: hidden;
-}
-
-.article-image {
-  object-fit: cover;
-  width: 100%;
-  height: 100%;
-}
-
-.article-card-content-block {
-  z-index: 1;
-  grid-row-gap: var(--_spacing---spacing--spacing-l);
-  flex-flow: column;
-  display: flex;
-  position: relative;
-}
-
-.article-card-date {
-  color: var(--text-color--text-color-02);
-}
-
-.article-card-title {
-  color: var(--text-color--text-color-01);
-  font-size: var(--_typography---heading-style-h5--h5-font-size);
-  line-height: var(--_typography---heading-style-h5--h5-line-height);
-  font-weight: var(--_typography---font-weight--font-weight-500);
-}
-
-.article-card-description {
-  color: var(--text-color--text-color-02);
-}
-
-.home-article-card-block {
-  padding: var(--_spacing---padding--padding-xl);
-  grid-column-gap: var(--_spacing---spacing--spacing-2xl);
-  background-color: var(--background-color--bg-color-01);
-  border-radius: 20px;
-  display: flex;
-}
-
-.home-article-feature-card {
-  border-radius: 16px;
-  flex-flow: column;
-  justify-content: flex-end;
-  width: 100%;
-  height: 500px;
-  text-decoration: none;
-  display: flex;
-  position: relative;
-  overflow: hidden;
-}
-
-.article-feature-card-image-block {
-  position: absolute;
-  inset: 0%;
-}
-
-.article-feature-card-title-block {
-  z-index: 1;
-  padding: var(--_spacing---padding--padding-3xl) var(--_spacing---padding--padding-4xl-plus);
-  color: var(--background-color--color-white);
-  font-size: var(--_typography---heading-style-h4--h4-font-size);
-  line-height: var(--_typography---heading-style-h4--h4-line-height);
-  font-weight: var(--_typography---font-weight--font-weight-500);
-  position: relative;
-}
-
-.article-card-overlay {
-  background-image: linear-gradient(0deg, #0003 18%, #0000);
-  position: absolute;
-  inset: 0%;
+/* Scoped to .home-article so it outranks the blog grid's 991px two-column rule. */
+@media screen and (max-width: 991px) {
+  .home-article .home-article-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .article {
@@ -1044,10 +963,80 @@ strong {
   overflow: hidden;
 }
 
-.article-cards {
-  grid-row-gap: var(--_spacing---spacing--spacing-3xl);
-  flex-flow: column;
-  display: flex;
+/* ---- Real reviews: links out, clamped in ---------------------------------
+   Each card is the anchor to that review's Google permalink, so the whole
+   card is the hit area. Long reviews are clamped with an ellipsis; Google
+   carries the rest. */
+.review-card-link {
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 0.4s var(--ease),
+    box-shadow 0.4s var(--ease),
+    border-color 0.4s var(--ease);
+}
+
+.review-small-cards-marquee-block .review-card-link:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px -24px rgb(2 8 16 / 0.55);
+}
+
+.review-card-link:focus-visible {
+  outline: 2px solid rgb(141 180 238 / 0.9);
+  outline-offset: 3px;
+}
+
+.review-card-link:hover .reviewer-name {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.review-card-text-block {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  overflow: hidden;
+}
+
+.review-card.large .review-card-text-block {
+  -webkit-line-clamp: 7;
+  line-clamp: 7;
+}
+
+/* The lead card has more room, so it gets more lines before the ellipsis. */
+.review-large-card .heading-style-h6 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 9;
+  line-clamp: 9;
+  overflow: hidden;
+}
+
+.review-large-card-link-hint {
+  display: block;
+  margin-top: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
+}
+
+.review-large-card:hover .review-large-card-link-hint {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-card-link {
+    transition: none;
+  }
+
+  .review-small-cards-marquee-block .review-card-link:hover {
+    transform: none;
+  }
 }
 
 @media screen and (max-width: 991px) {
@@ -1165,27 +1154,6 @@ strong {
 
   .review-card {
     padding: var(--_spacing---padding--padding-4xl-plus) var(--_spacing---padding--padding-2xl);
-  }
-
-  .home-article-cards-wrapper.feature-card {
-    max-width: none;
-  }
-
-  .article-card {
-    max-width: none;
-  }
-
-  .article-card-image-block {
-    height: auto;
-  }
-
-  .home-article-card-block {
-    grid-row-gap: var(--_spacing---spacing--spacing-2xl);
-    flex-flow: column;
-  }
-
-  .home-article-feature-card {
-    height: 400px;
   }
 
   .article-feature-card {
@@ -1457,10 +1425,6 @@ strong {
 
   .home-article-content-wrapper {
     padding-top: var(--_spacing---padding--section-padding-large);
-  }
-
-  .article-card {
-    height: auto;
   }
 
   .article {
@@ -2160,16 +2124,6 @@ strong {
   overflow: hidden;
 }
 
-/* --- Article cards lift on hover --- */
-.article-card {
-  transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
-}
-
-.article-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 40px -22px rgba(12, 31, 51, 0.16);
-}
-
 /* --- Review large card subtle zoom --- */
 .review-large-card {
   background-size: auto, cover;
@@ -2276,16 +2230,6 @@ html {
   flex: none;
 }
 
-/* Article cards: image zoom on hover */
-.article-card .article-feature-card-image-block img,
-.article-card img {
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.article-card:hover img {
-  transform: scale(1.05);
-}
-
 /* FAQ rows: subtle hover + accent question on open */
 .faq-question-block {
   transition: background 0.3s ease;
@@ -2301,7 +2245,6 @@ html {
     scroll-behavior: auto;
   }
   .about-expertise-card:hover,
-  .article-card:hover,
   .review-card:hover {
     transform: none;
   }
@@ -2394,9 +2337,60 @@ html {
 .sbt-block-wrap {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: grid;
   place-items: center;
   will-change: transform;
+}
+
+/* ---- the picture behind each block ------------------------------------- */
+
+/* Drawn full-bleed once and then shrunk by transform, so the growth is a
+   composited scale rather than a re-rasterised photograph: no layout, no
+   re-decode, and it stays on the GPU through the whole runway. */
+.sbt-shots {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sbt-shot {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  will-change: opacity, transform;
+}
+
+.sbt-shot-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The veil. Without it the white copy has to trust whatever the photograph is
+   doing underneath; with it the frame keeps the section's navy and the picture
+   reads as light behind it. Two layers, because a single wash either greys the
+   picture out or leaves the middle of the frame too bright for the type: the
+   radial holds the centre, the linear darkens the whole frame evenly. */
+.sbt-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 68% 58% at 50% 50%,
+      rgb(8 26 44 / 0.6) 0%,
+      rgb(8 26 44 / 0.4) 58%,
+      rgb(8 26 44 / 0.16) 100%
+    ),
+    linear-gradient(180deg, rgb(16 46 76 / 0.48) 0%, rgb(7 24 42 / 0.66) 100%);
 }
 
 .sbt-column {
@@ -2418,6 +2412,7 @@ html {
 .sbt-grain {
   position: absolute;
   inset: 0;
+  z-index: 3;
   pointer-events: none;
   opacity: 0.45;
 }
@@ -2432,6 +2427,19 @@ html {
   margin: 0 auto;
   display: grid;
   gap: 40px;
+}
+
+.sbt-static-block {
+  display: grid;
+  gap: 18px;
+}
+
+.sbt-static-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 14px;
 }
 
 .sbt-column--static {
@@ -3057,20 +3065,6 @@ html {
 
   
 
-  /* ---- Articles ---- */
-  .home-article-feature-card {
-    height: 340px;
-  }
-
-  .article-card-image-block {
-    aspect-ratio: 16 / 10;
-  }
-
-  .article-card-title {
-    font-size: 20px;
-    line-height: 1.3;
-  }
-
   /* ---- Reviews ---- */
   .review-card.large,
   .review-card.small {
@@ -3158,7 +3152,7 @@ html {
   position: relative;
   isolation: isolate;
   overflow: clip;
-  background-color: #061320;
+  background-color: #1c3a59;
   color: rgba(226, 236, 248, 0.8);
 }
 
@@ -3591,15 +3585,20 @@ a.cta-band-contact-item:hover {
 /* ============================================================
    Dark-band tuning pass: lighter base, softer vignette, and the
    dotted grid from the reference.
+
+   The base was lifted one step (#17395b → #24476b at the top) so the
+   two bands sit a shade lighter than they used to while still holding
+   white copy at 9:1 or better. The vignette was eased to match — a
+   lighter ground needs less shadow to stay even.
    ============================================================ */
 
 .home-service,
 .review {
   background: linear-gradient(
     165deg,
-    #17395b 0%,
-    #102c46 52%,
-    #0b2033 100%
+    #24476b 0%,
+    #1c3a59 52%,
+    #16304c 100%
   );
   color: rgba(230, 239, 250, 0.88);
 }
@@ -3608,7 +3607,7 @@ a.cta-band-contact-item:hover {
   background: radial-gradient(
     130% 100% at 50% 0%,
     rgba(2, 8, 16, 0) 48%,
-    rgba(2, 8, 16, 0.26) 100%
+    rgba(2, 8, 16, 0.18) 100%
   );
 }
 
@@ -3822,26 +3821,20 @@ a.cta-band-contact-item:hover {
 }
 
 /* ============================================================
-   CTA band: light-blue top fading down into the footer's navy,
-   so the band and the footer read as one surface. Light theme
+   CTA band: a light-blue ramp that lands on the footer's own
+   blue, so band and footer read as one surface. Light theme
    copy, and the navbar's Book Appointment button treatment.
    ============================================================ */
 
 .cta-band {
-  /* The ramp is the whole band, not a strip at its foot: footer navy at the
-     bottom edge, very light blue at the top. */
-  background: linear-gradient(
-    to top,
-    #0a2540 0%,
-    #13365a 11%,
-    #27517b 24%,
-    #4e79a3 38%,
-    #7c9fc5 52%,
-    #a9c5e0 66%,
-    #cfe1f2 79%,
-    #ecf5fe 92%,
-    #fbfdff 100%
-  );
+  /* The foot of the ramp is exactly the footer's first blue (#d9e6f5), so
+     the seam is invisible. The ramp stays light all the way down — the
+     photo on the right carries the weight, not a darkening ground. Two
+     faint accent radials keep it from reading as flat paint. */
+  background:
+    radial-gradient(110% 78% at 6% -16%, rgba(46, 102, 196, 0.16), transparent 58%),
+    radial-gradient(95% 85% at 102% 116%, rgba(46, 102, 196, 0.08), transparent 62%),
+    linear-gradient(180deg, #f4f9ff 0%, #eaf3fd 38%, #e0ebf8 70%, #d9e6f5 100%);
   color: var(--ink);
   padding-bottom: clamp(40px, 5vw, 72px);
 }
@@ -3850,15 +3843,14 @@ a.cta-band-contact-item:hover {
   background: linear-gradient(
     90deg,
     rgba(12, 31, 51, 0) 0%,
-    rgba(12, 31, 51, 0.14) 30%,
-    rgba(12, 31, 51, 0.14) 70%,
+    rgba(12, 31, 51, 0.1) 30%,
+    rgba(12, 31, 51, 0.1) 70%,
     rgba(12, 31, 51, 0) 100%
   );
 }
 
-/* A light wash over the copy column only. It lifts the mid-tones the copy
-   sits on without flattening the ramp, and fades away before the band's
-   right edge and its navy foot so the gradient still runs edge to edge. */
+/* A whisper of white over the copy column only: enough to lift the type off
+   the light ramp, not enough to break the gradient across the band. */
 .cta-band::after {
   content: "";
   position: absolute;
@@ -3867,10 +3859,9 @@ a.cta-band-contact-item:hover {
   pointer-events: none;
   background: linear-gradient(
     100deg,
-    rgba(248, 252, 255, 0.82) 0%,
-    rgba(248, 252, 255, 0.7) 38%,
-    rgba(248, 252, 255, 0.32) 56%,
-    rgba(248, 252, 255, 0) 72%
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 255, 255, 0.3) 40%,
+    rgba(255, 255, 255, 0) 68%
   );
   -webkit-mask-image: linear-gradient(
     to bottom,

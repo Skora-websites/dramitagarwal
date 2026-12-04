@@ -10,7 +10,14 @@ import { Stars } from "./icons";
 
 function ServiceCard({ service, index }: { service: Specialty; index: number }) {
   const review = serviceReviews[service.title];
-  const initials = review?.initials ?? "PA";
+  const initials = review
+    ? review.name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() ?? "")
+        .join("")
+    : "PA";
 
   return (
     <div className="service-card">
@@ -25,7 +32,14 @@ function ServiceCard({ service, index }: { service: Specialty; index: number }) 
           />
         </div>
         {review ? (
-          <div className="service-review-card">
+          <a
+            href={review.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="service-review-card review-card-link"
+            title="Read the full review on Google"
+            aria-label={`Read ${review.name}'s review on Google (opens in a new tab)`}
+          >
             <div className="service-rating-block">
               <Stars count={5} className="icon-24px" />
             </div>
@@ -38,10 +52,9 @@ function ServiceCard({ service, index }: { service: Specialty; index: number }) 
               </div>
               <div className="service-reviewer-details">
                 <div className="service-reviewer-name">{review.name}</div>
-                <div className="service-reviewer-designation">{review.tag}</div>
               </div>
             </div>
-          </div>
+          </a>
         ) : null}
       </div>
       <div className="service-card-right-block">

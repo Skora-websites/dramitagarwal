@@ -18,6 +18,9 @@ import { BookLink } from "@/components/ui/BookLink"
 export interface HalftonePalette {
   /** The footer background. */
   background: string
+  /** Optional second background stop; when set the footer paints a soft
+   *  top-to-bottom gradient from `background` to this colour. */
+  backgroundTo?: string
   /** The dots at rest, and the text. */
   ink: string
   /** The colour a dot warms toward as it is pushed off its place. */
@@ -60,7 +63,7 @@ export interface HalftoneWordmarkFooterProps {
   /** Starting colours. Defaults to "night". */
   preset?: HalftonePreset
   /** Colour overrides, merged over the preset. */
-  palette?: { background?: string; ink?: string; warm?: string }
+  palette?: { background?: string; backgroundTo?: string; ink?: string; warm?: string }
   /** Distance between dot centres, in CSS px. Defaults to 6. */
   dotGap?: number
   /** How far the pointer pushes, in CSS px. Defaults to 80. */
@@ -165,11 +168,11 @@ const HWF_CSS = `
   font-family: var(--hwf-mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; line-height: 1.75;
 }
 .hwf-brand strong { display: block; font-weight: 500; }
-.hwf-brand span { opacity: .45; }
-.hwf-col h2 { margin: 0; font: inherit; opacity: .4; font-weight: 500; }
+.hwf-brand span { opacity: .55; }
+.hwf-col h2 { margin: 0; font: inherit; opacity: .52; font-weight: 500; }
 .hwf-col ul { list-style: none; margin: 0; padding: 0; }
 .hwf-col a, .hwf-up {
-  color: inherit; text-decoration: none; opacity: .78; background: none; border: 0; padding: 0;
+  color: inherit; text-decoration: none; opacity: .82; background: none; border: 0; padding: 0;
   font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer;
   background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px;
   background-repeat: no-repeat; background-position: 0 100%; transition: opacity .25s ease, background-size .35s cubic-bezier(.2,.7,.1,1);
@@ -179,7 +182,7 @@ const HWF_CSS = `
 .hwf-rule {
   position: relative; z-index: 1; display: flex; justify-content: flex-start; align-items: center; gap: 16px;
   margin: clamp(18px, 2.6vw, 30px) clamp(20px, 3.4vw, 44px) 0; padding-top: 12px;
-  border-top: 0.5px solid color-mix(in srgb, var(--hwf-ink) 16%, transparent);
+  border-top: 0.5px solid color-mix(in srgb, var(--hwf-ink) 18%, transparent);
   font-family: var(--hwf-mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase;
 }
 .hwf-up { margin-left: auto; }
@@ -187,8 +190,8 @@ const HWF_CSS = `
 .hwf-socials a {
   display: inline-flex; align-items: center; justify-content: center;
   width: 34px; height: 34px; border-radius: 999px;
-  border: 0.5px solid color-mix(in srgb, var(--hwf-ink) 22%, transparent);
-  color: inherit; text-decoration: none; opacity: .72;
+  border: 0.5px solid color-mix(in srgb, var(--hwf-ink) 26%, transparent);
+  color: inherit; text-decoration: none; opacity: .78;
   transition: opacity .25s ease, background-color .25s ease, border-color .25s ease;
 }
 .hwf-socials a:hover { opacity: 1; background: color-mix(in srgb, var(--hwf-ink) 10%, transparent); border-color: color-mix(in srgb, var(--hwf-ink) 38%, transparent); }
@@ -240,7 +243,7 @@ export default function HalftoneWordmarkFooter({
   const canvasRef = React.useRef(null as HTMLCanvasElement | null)
   const opts = React.useRef({ colors, dotGap, radius, crop, grain, interactive, fontFamily, fontWeight, wordmark })
   opts.current = { colors, dotGap, radius, crop, grain, interactive, fontFamily, fontWeight, wordmark }
-  const key = [wordmark, dotGap, crop, grain, fontFamily, fontWeight, colors.background, colors.ink, colors.warm].join("|")
+  const key = [wordmark, dotGap, crop, grain, fontFamily, fontWeight, colors.background, colors.backgroundTo, colors.ink, colors.warm].join("|")
 
   React.useEffect(() => {
     const root = rootRef.current
@@ -291,8 +294,9 @@ export default function HalftoneWordmarkFooter({
       const c = Math.max(0, Math.min(0.6, o.crop))
       m.fillStyle = "#000"
       m.textBaseline = "alphabetic"
-      m.fillText(word, (w - box.width) / 2, h + cap * c)
-      const img = m.getImageData(0, 0, w, h).data
+      let baseline = h + cap * c
+      m.fillText(word, (w - box.width) / 2, baseline)
+      let img = m.getImageData(0, 0, w, h).data
 
       const gap = Math.max(3, o.dotGap)
       const cols = Math.ceil(w / gap)
@@ -339,7 +343,14 @@ export default function HalftoneWordmarkFooter({
     const draw = (now: number) => {
       const o = opts.current
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      ctx.fillStyle = o.colors.background
+      if (o.colors.backgroundTo) {
+        const wash = ctx.createLinearGradient(0, 0, 0, h)
+        wash.addColorStop(0, o.colors.background)
+        wash.addColorStop(1, o.colors.backgroundTo)
+        ctx.fillStyle = wash
+      } else {
+        ctx.fillStyle = o.colors.background
+      }
       ctx.fillRect(0, 0, w, h)
 
       const r = o.interactive && !reduced ? Math.max(0, o.radius) : 0

@@ -1,12 +1,27 @@
-import { reviewHero, reviewMarquee } from "@/lib/content";
+import {
+  reviewHero,
+  reviewMarquee,
+  reviewRating,
+  type ClinicReview,
+} from "@/lib/content";
 import GradientNoise from "@/components/ui/gradient-noise";
 import { Stars } from "./icons";
 
+/** "Moni Rithik" → "MR". Two letters read better than one at this size. */
+function initialsOf(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
 function ReviewerAvatar({
-  initials,
+  name,
   large,
 }: {
-  initials: string;
+  name: string;
   large?: boolean;
 }) {
   return (
@@ -14,32 +29,40 @@ function ReviewerAvatar({
       className={`reviewer-image avatar-initials${large ? " is-large" : ""}`}
       aria-hidden="true"
     >
-      {initials}
+      {initialsOf(name)}
     </div>
   );
 }
 
-function MarqueeCard({ item }: { item: (typeof reviewMarquee)[number] }) {
+/** Every card is a link to that review on Google, where the full text lives. */
+const linkProps = (review: ClinicReview) => ({
+  href: review.href,
+  target: "_blank",
+  rel: "noopener noreferrer",
+  title: "Read the full review on Google",
+  "aria-label": `Read ${review.name}'s review on Google (opens in a new tab)`,
+});
+
+function MarqueeCard({
+  item,
+  size,
+}: {
+  item: ClinicReview;
+  size: "small" | "large";
+}) {
   return (
-    <div className={`review-card ${item.size}`}>
+    <a {...linkProps(item)} className={`review-card review-card-link ${size}`}>
       <div className="review-card-rating-icon-block">
         <Stars count={5} className="icon-18px" />
       </div>
-      <div className="review-card-text-block">
-        {item.size === "large" ? (
-          <div className="paragraph-p1">“{item.quote}”</div>
-        ) : (
-          <div>{item.quote}</div>
-        )}
-      </div>
+      <div className="review-card-text-block">{item.quote}</div>
       <div className="reviewer-details-block">
-        <ReviewerAvatar initials={item.initials} />
+        <ReviewerAvatar name={item.name} />
         <div className="reviewer-info">
           <div className="reviewer-name">{item.name}</div>
-          <div className="reviewer-designation">{item.tag}</div>
         </div>
       </div>
-    </div>
+    </a>
   );
 }
 
@@ -63,7 +86,7 @@ export default function ReviewsSection() {
                 </div>
               </div>
               <div className="review-content-block">
-                <div className="review-large-card">
+                <a {...linkProps(reviewHero)} className="review-large-card review-card-link">
                   <div className="review-large-card-content">
                     <div className="review-card-rating-icon-block">
                       <Stars count={5} className="icon-24px" />
@@ -72,35 +95,55 @@ export default function ReviewsSection() {
                       <div className="heading-style-h6">“{reviewHero.quote}”</div>
                     </div>
                     <div className="reviewer-details-block">
-                      <ReviewerAvatar initials={reviewHero.initials} large />
+                      <ReviewerAvatar name={reviewHero.name} large />
                       <div className="reviewer-info">
                         <div className="reviewer-name large-card">
                           {reviewHero.name}
                         </div>
                         <div className="reviewer-designation large-card">
-                          {reviewHero.tag}
+                          Google review · {reviewHero.date}
                         </div>
                       </div>
                     </div>
                   </div>
                   <div className="review-large-card-rating-block">
                     <div className="review-large-card-rating">
-                      <div className="heading-style-h1">{reviewHero.rating}</div>
+                      <div className="heading-style-h1">{reviewRating.score}</div>
                       <div className="review-rating-label">/5</div>
                     </div>
-                    <div>Based on verified patient reviews.</div>
+                    <div>
+                      Based on {reviewRating.count} Google reviews.
+                      <span className="review-large-card-link-hint">
+                        Read this review <span aria-hidden="true">↗</span>
+                      </span>
+                    </div>
                   </div>
-                </div>
+                </a>
                 <div className="review-small-cards-marquee-block">
                   <div className="review-card-marquee">
-                    <div className="review-card-inner">
-                      {reviewMarquee.map((item) => (
-                        <MarqueeCard item={item} key={`a-${item.name}`} />
+                    <div
+                      className="review-card-inner"
+                      style={{ animationDuration: `${reviewMarquee.length * 9}s` }}
+                    >
+                      {reviewMarquee.map((item, index) => (
+                        <MarqueeCard
+                          item={item}
+                          size={index % 3 === 0 ? "large" : "small"}
+                          key={`a-${item.name}`}
+                        />
                       ))}
                     </div>
-                    <div className="review-card-inner" aria-hidden="true">
-                      {reviewMarquee.map((item) => (
-                        <MarqueeCard item={item} key={`b-${item.name}`} />
+                    <div
+                      className="review-card-inner"
+                      aria-hidden="true"
+                      style={{ animationDuration: `${reviewMarquee.length * 9}s` }}
+                    >
+                      {reviewMarquee.map((item, index) => (
+                        <MarqueeCard
+                          item={item}
+                          size={index % 3 === 0 ? "large" : "small"}
+                          key={`b-${item.name}`}
+                        />
                       ))}
                     </div>
                   </div>
