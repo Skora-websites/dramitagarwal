@@ -7,6 +7,7 @@ import FaqSection from "@/components/arden/FaqSection";
 import GallerySection from "@/components/arden/GallerySection";
 import ReviewsSection from "@/components/arden/ReviewsSection";
 import ServicesSection from "@/components/arden/ServicesSection";
+import VideoSection from "@/components/arden/VideoSection";
 import { getHomeArticles } from "@/lib/home-articles";
 
 export default async function HomePage() {
@@ -24,6 +25,7 @@ export default async function HomePage() {
         <AboutSection />
         <ServicesSection />
         <CarePathway />
+        <VideoSection />
         <ReviewsSection />
         <ArticlesSection posts={homeArticles} />
         <GallerySection />

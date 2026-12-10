@@ -1269,6 +1269,36 @@ section[id] {
   }
 }
 
+/* Tablet Hero framing (721px–1050px): stacked headline sits higher and much
+   larger above the doctor's head with generous headroom */
+@media (max-width: 1050px) {
+  .hero {
+    padding-top: calc(var(--nav-h) + 18px);
+  }
+
+  .hero-wrap {
+    --hero-head-top: clamp(28px, 3.6vh, 44px);
+    --hero-stage-h: clamp(245px, 34vh, 360px);
+  }
+
+  .hero-credential-sub {
+    top: calc(var(--hero-head-top) - 22px);
+    left: 0;
+    right: 0;
+    text-align: center;
+    z-index: 1;
+  }
+
+  .hero-doctor-stage {
+    max-width: 580px;
+    height: 64%;
+  }
+
+  .hero-corner-note {
+    display: none;
+  }
+}
+
 @media (max-width: 720px) {
   .wrap {
     width: calc(100% - 32px);
@@ -1300,6 +1330,7 @@ section[id] {
 
   /* The three stacked headline lines need a taller band on phones. */
   .hero-wrap {
+    --hero-head-top: clamp(32px, 4.8vh, 46px);
     --hero-stage-h: clamp(240px, 34vh, 330px);
   }
 
@@ -1329,14 +1360,6 @@ section[id] {
 /* =========================================================
    MOBILE PASS — hero, navigation, booking modal
    ========================================================= */
-
-/* Sits high on small screens, with just enough room above it for the
-   credential line to clear the doctor's head. */
-@media (max-width: 900px) {
-  .hero-wrap {
-    --hero-head-top: clamp(32px, 4.8vh, 46px);
-  }
-}
 
 @media (max-width: 720px) {
   /* Bottom bar stacks on a phone: the two counters sit directly above the

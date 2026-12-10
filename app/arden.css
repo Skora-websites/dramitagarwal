@@ -4384,6 +4384,310 @@ a.cta-band-contact-item:hover {
 }
 
 /* ============================================================
+   VIDEO LIBRARY — editorial YouTube showcase below Care pathway
+   ============================================================ */
+
+.videos-section {
+  position: relative;
+  background: var(--paper, #f5f9fd);
+  border-top: 1px solid rgba(12, 31, 51, 0.08);
+  padding: clamp(64px, 8vw, 112px) 0 clamp(72px, 9vw, 124px);
+}
+
+.videos-shell {
+  width: min(1280px, 100%);
+  margin-inline: auto;
+}
+
+.videos-head {
+  max-width: 44rem;
+  margin-bottom: clamp(32px, 4.5vw, 56px);
+}
+
+.videos-heading {
+  margin: 18px 0 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3.6vw, 3rem);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--ink, #0c1f33);
+  text-wrap: balance;
+}
+
+.videos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2vw, 26px);
+  align-items: stretch;
+}
+
+.video-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid rgba(12, 31, 51, 0.1);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px -18px rgba(10, 37, 64, 0.14);
+  transition:
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s ease;
+}
+
+.video-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(46, 102, 196, 0.28);
+  box-shadow: 0 24px 48px -22px rgba(10, 37, 64, 0.2);
+}
+
+.video-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  flex: none;
+  overflow: hidden;
+  background: #0c1f33;
+}
+
+.video-media[data-cinema-reveal].is-in {
+  clip-path: inset(0 0 0 0);
+}
+
+.video-card[data-cinema-reveal].is-in:hover {
+  transform: translateY(-4px);
+}
+
+.video-poster-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.video-poster-img {
+  object-fit: cover;
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.video-poster-btn:hover .video-poster-img {
+  transform: scale(1.045);
+}
+
+.video-poster-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 28, 48, 0.06) 0%,
+    rgba(10, 28, 48, 0.18) 55%,
+    rgba(10, 28, 48, 0.62) 100%
+  );
+}
+
+.video-play-pill {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px 7px 7px;
+  border-radius: 999px;
+  background: rgba(10, 28, 48, 0.74);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f5f9fd;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition:
+    background 0.3s ease,
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.video-poster-btn:hover .video-play-pill {
+  background: #2e66c4;
+  transform: scale(1.04);
+}
+
+.video-play-circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #0c1f33;
+  display: grid;
+  place-items: center;
+}
+
+.video-play-circle svg {
+  width: 15px;
+  height: 15px;
+  margin-left: 1px;
+}
+
+.video-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(18px, 1.9vw, 24px);
+}
+
+.video-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.video-card-num {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent, #2e66c4);
+  font-variant-numeric: tabular-nums;
+}
+
+.video-card-tag {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft, #4c627a);
+  background: #edf3fa;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.video-card-title {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: clamp(1rem, 1.12vw, 1.1rem);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  color: var(--ink, #0c1f33);
+}
+
+.video-card-link {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent, #2e66c4);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.video-card-link:hover {
+  color: #0c1f33;
+  transform: translateX(2px);
+}
+
+.videos-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(28px, 3.6vw, 44px);
+}
+
+.videos-yt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 24px;
+  border: 1.5px solid rgba(12, 31, 51, 0.35);
+  border-radius: 8px;
+  background: transparent;
+  color: #0c1f33;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: all 0.25s var(--ease);
+}
+
+.videos-yt-btn:hover {
+  background: #0c1f33;
+  border-color: #0c1f33;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -8px rgba(12, 31, 51, 0.3);
+}
+
+.videos-yt-btn:active {
+  transform: scale(0.97);
+}
+
+.video-yt-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.videos-yt-arrow {
+  font-size: 13px;
+  transition: transform 0.25s var(--ease);
+}
+
+.videos-yt-btn:hover .videos-yt-arrow {
+  transform: translate(2px, -2px);
+}
+
+@media (max-width: 960px) {
+  .videos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .videos-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .videos-yt-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-card,
+  .video-poster-img,
+  .video-play-pill {
+    transition: none;
+  }
+  .video-card:hover,
+  .video-poster-btn:hover .video-poster-img,
+  .video-poster-btn:hover .video-play-pill {
+    transform: none;
+  }
+}
+
+/* ============================================================
    CINEMATIC TYPOGRAPHY & SCROLL CHOREOGRAPHY
    ============================================================ */
 

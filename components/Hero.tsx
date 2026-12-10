@@ -46,7 +46,7 @@ export default function Hero() {
               <HalftoneHeroText
                 text={HEADLINE_TEXT}
                 stackLines={["Meet", "Dr. Amit", "Aggrawal"]}
-                stackBelow={720}
+                stackBelow={1025}
                 fontFamily={fontFamily}
                 ink="#0c1f33"
                 warm="#f2a65a"

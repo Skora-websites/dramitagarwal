@@ -426,6 +426,42 @@ export const carePathway: PathwayStep[] = [
   },
 ];
 
+export type ClinicVideo = {
+  id: string;
+  title: string;
+  tag: string;
+  href: string;
+  thumbnail: string;
+};
+
+export const youtubeChannelUrl =
+  "https://www.youtube.com/@noidaorthopaediccenter/videos";
+
+export const clinicVideos: ClinicVideo[] = [
+  {
+    id: "u6ibN6o3dXA",
+    title:
+      "Full recovery after knee dislocation and arthroscopic multiligament reconstruction",
+    tag: "Knee Recovery",
+    href: "https://youtu.be/u6ibN6o3dXA",
+    thumbnail: "/images/videos/u6ibN6o3dXA.jpg",
+  },
+  {
+    id: "czxcCHCho7U",
+    title: "Aaj Tak feature on Rishabh Pant's knee injury",
+    tag: "Media Feature",
+    href: "https://youtu.be/czxcCHCho7U",
+    thumbnail: "/images/videos/czxcCHCho7U.jpg",
+  },
+  {
+    id: "FVdBCH_mGFI",
+    title: "Every injection is not dope",
+    tag: "Sports Medicine",
+    href: "https://youtu.be/FVdBCH_mGFI",
+    thumbnail: "/images/videos/FVdBCH_mGFI.jpg",
+  },
+];
+
 export type GalleryItem = {
   image: string;
   alt: string;
