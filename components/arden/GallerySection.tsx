@@ -1,3 +1,4 @@
+import KineticText from "@/components/ui/kinetic-text";
 import { galleryItems } from "@/lib/content";
 import {
   SqueezeCarousel,
@@ -19,24 +20,31 @@ export default function GallerySection() {
         <div className="page-vertical-padding">
           <div className="gallery-head">
             <div className="gallery-head-copy">
-              <div className="gallery-label">Gallery</div>
-              <h2 className="gallery-heading">Inside the clinic</h2>
+              <div className="gallery-label" data-cinema-reveal="caption">
+                Gallery
+              </div>
+              <h2 className="gallery-heading">
+                <KineticText text="Inside the clinic" mode="cinema" />
+              </h2>
             </div>
           </div>
 
-          <SqueezeCarousel
-            slides={slides}
-            label="Clinic gallery"
-            height="clamp(160px, 40cqi, 420px)"
-            gap={16}
-            slatGap={8}
-            slatWidth={24}
-            radius={16}
-            duration={1000}
-            caption="inside"
-            autoplay
-            interval={4500}
-          />
+          <div data-cinema-reveal="wipe-right">
+            <SqueezeCarousel
+              slides={slides}
+              label="Clinic gallery"
+              height="clamp(160px, 40cqi, 420px)"
+              gap={16}
+              slatGap={6}
+              slatWidth={12}
+              maxSlats={2}
+              radius={16}
+              duration={1000}
+              caption="inside"
+              autoplay
+              interval={4500}
+            />
+          </div>
         </div>
       </div>
     </section>

@@ -247,7 +247,7 @@ function seedHome(): HomeContent {
     about: {
       caption: "About the doctor",
       lead: aboutLead,
-      image: "/images/about-doctor-pose.jpg",
+      image: "/images/dr-amit-about.jpg",
       highlights: aboutPoints.map((point) => ({
         title: point.title,
         text: point.text,

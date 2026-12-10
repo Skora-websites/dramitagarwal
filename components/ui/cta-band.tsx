@@ -130,12 +130,7 @@ export function CtaBand({
             {slogan}
           </p>
 
-          <h2
-            className="cta-band-title"
-            id="cta-band-title"
-            data-cta-reveal
-            style={{ "--i": 2 } as CSSProperties}
-          >
+          <h2 className="cta-band-title" id="cta-band-title">
             {title}
           </h2>
 
@@ -202,6 +197,7 @@ export function CtaBand({
             alt="A doctor explaining a knee X-ray during an orthopaedic consultation"
             fill
             sizes="(max-width: 991px) 92vw, 620px"
+            className="anim-parallax"
           />
         </div>
       </div>

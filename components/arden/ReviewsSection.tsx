@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+import KineticText from "@/components/ui/kinetic-text";
 import {
   reviewHero,
   reviewMarquee,
@@ -76,25 +78,45 @@ export default function ReviewsSection() {
             <div className="review-content-wrapper">
               <div className="review-top-block section-top-block-gsap-animation">
                 <div className="section-caption">
-                  <div className="label-text-l2">Patient stories</div>
+                  <div className="label-text-l2" data-cinema-reveal="caption">
+                    Patient stories
+                  </div>
                 </div>
                 <div className="review-title-block">
                   <h2>
-                    Stories of trust, care, and life-changing orthopaedic
-                    outcomes.
+                    <KineticText
+                      text="Stories of trust, care, and life-changing orthopaedic outcomes."
+                      mode="cinema"
+                    />
                   </h2>
                 </div>
               </div>
               <div className="review-content-block">
-                <a {...linkProps(reviewHero)} className="review-large-card review-card-link">
+                <a
+                  {...linkProps(reviewHero)}
+                  className="review-large-card review-card-link"
+                  data-cinema-reveal="curtain"
+                >
                   <div className="review-large-card-content">
-                    <div className="review-card-rating-icon-block">
+                    <div
+                      className="review-card-rating-icon-block"
+                      data-cinema-reveal="float"
+                      style={{ "--reveal-delay": "120ms" } as CSSProperties}
+                    >
                       <Stars count={5} className="icon-24px" />
                     </div>
-                    <div className="review-card-text-block large-card">
+                    <div
+                      className="review-card-text-block large-card"
+                      data-cinema-reveal="float"
+                      style={{ "--reveal-delay": "180ms" } as CSSProperties}
+                    >
                       <div className="heading-style-h6">“{reviewHero.quote}”</div>
                     </div>
-                    <div className="reviewer-details-block">
+                    <div
+                      className="reviewer-details-block"
+                      data-cinema-reveal="float"
+                      style={{ "--reveal-delay": "240ms" } as CSSProperties}
+                    >
                       <ReviewerAvatar name={reviewHero.name} large />
                       <div className="reviewer-info">
                         <div className="reviewer-name large-card">
@@ -107,11 +129,18 @@ export default function ReviewsSection() {
                     </div>
                   </div>
                   <div className="review-large-card-rating-block">
-                    <div className="review-large-card-rating">
+                    <div
+                      className="review-large-card-rating"
+                      data-cinema-reveal="slide-right"
+                      style={{ "--reveal-delay": "160ms" } as CSSProperties}
+                    >
                       <div className="heading-style-h1">{reviewRating.score}</div>
                       <div className="review-rating-label">/5</div>
                     </div>
-                    <div>
+                    <div
+                      data-cinema-reveal="slide-right"
+                      style={{ "--reveal-delay": "220ms" } as CSSProperties}
+                    >
                       Based on {reviewRating.count} Google reviews.
                       <span className="review-large-card-link-hint">
                         Read this review <span aria-hidden="true">↗</span>
@@ -119,7 +148,11 @@ export default function ReviewsSection() {
                     </div>
                   </div>
                 </a>
-                <div className="review-small-cards-marquee-block">
+                <div
+                  className="review-small-cards-marquee-block"
+                  data-cinema-reveal="float"
+                  style={{ "--reveal-delay": "120ms" } as CSSProperties}
+                >
                   <div className="review-card-marquee">
                     <div
                       className="review-card-inner"

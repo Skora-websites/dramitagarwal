@@ -1,4 +1,6 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
+import KineticText from "@/components/ui/kinetic-text";
 import {
   serviceReviews,
   specialties,
@@ -22,11 +24,12 @@ function ServiceCard({ service, index }: { service: Specialty; index: number }) 
   return (
     <div className="service-card">
       <div className="service-card-left-block">
-        <div className="service-card-image-block">
+        <div className="service-card-image-block" data-cinema-reveal="wipe-right">
           <Image
             src={service.image}
             alt={service.title}
             fill
+            loading="eager"
             sizes="(max-width: 991px) 92vw, 560px"
             className="service-card-image anim-parallax"
           />
@@ -40,13 +43,25 @@ function ServiceCard({ service, index }: { service: Specialty; index: number }) 
             title="Read the full review on Google"
             aria-label={`Read ${review.name}'s review on Google (opens in a new tab)`}
           >
-            <div className="service-rating-block">
+            <div
+              className="service-rating-block"
+              data-cinema-reveal="float"
+              style={{ "--reveal-delay": "120ms" } as CSSProperties}
+            >
               <Stars count={5} className="icon-24px" />
             </div>
-            <div className="service-review-text-block">
+            <div
+              className="service-review-text-block"
+              data-cinema-reveal="float"
+              style={{ "--reveal-delay": "180ms" } as CSSProperties}
+            >
               <div>“{review.quote}”</div>
             </div>
-            <div className="service-reviewer-info">
+            <div
+              className="service-reviewer-info"
+              data-cinema-reveal="float"
+              style={{ "--reveal-delay": "240ms" } as CSSProperties}
+            >
               <div className="service-reviewer-image avatar-initials">
                 {initials}
               </div>
@@ -59,7 +74,7 @@ function ServiceCard({ service, index }: { service: Specialty; index: number }) 
       </div>
       <div className="service-card-right-block">
         <div className="service-card-content-block">
-          <div className="service-card-number-block">
+          <div className="service-card-number-block" data-cinema-reveal="float">
             <div className="heading-style-h5">{service.n}</div>
             <div className="service-card-number-dot-wrapper">
               {Array.from({ length: 5 }).map((_, dot) => (
@@ -71,7 +86,11 @@ function ServiceCard({ service, index }: { service: Specialty; index: number }) 
             </div>
           </div>
           <div className="service-card-conten-wrapper">
-            <div className="service-card-details-block">
+            <div
+              className="service-card-details-block"
+              data-cinema-reveal="float"
+              style={{ "--reveal-delay": "80ms" } as CSSProperties}
+            >
               <div className="service-card-title">
                 <h3 className="heading-style-h4">{service.title}</h3>
               </div>
@@ -81,17 +100,33 @@ function ServiceCard({ service, index }: { service: Specialty; index: number }) 
             </div>
             <div className="service-card-offer-list">
               <div className="service-card-offer-item w-richtext">
-                <h4 className="heading-style-h6">Care Included</h4>
+                <h4 className="heading-style-h6" data-cinema-reveal="float">
+                  Care Included
+                </h4>
                 <ul role="list">
-                  {service.care.map((item) => (
-                    <li key={item}>{item}</li>
+                  {service.care.map((item, careIndex) => (
+                    <li
+                      key={item}
+                      data-cinema-reveal="pill"
+                      style={
+                        {
+                          "--reveal-delay": `${140 + careIndex * 55}ms`,
+                        } as CSSProperties
+                      }
+                    >
+                      {item}
+                    </li>
                   ))}
                 </ul>
               </div>
             </div>
           </div>
         </div>
-        <div className="service-card-cta-block">
+        <div
+          className="service-card-cta-block"
+          data-cinema-reveal="float"
+          style={{ "--reveal-delay": "180ms" } as CSSProperties}
+        >
           <BookLink className="button-secondary w-inline-block" title={`Book a consultation for ${service.title}`}>
             <div className="button-secondary-text-wrapper">
               <div className="button-secondary-text">Book Appointment</div>
@@ -114,12 +149,16 @@ export default function ServicesSection() {
             <div className="home-service-top-block section-top-block-gsap-animation">
               <div className="home-service-title-block">
                 <div className="section-caption">
-                  <div className="label-text-l2">Specialized field</div>
+                  <div className="label-text-l2" data-cinema-reveal="caption">
+                    Specialized field
+                  </div>
                 </div>
                 <div className="home-service-title">
                   <h2>
-                    Comprehensive care across a wide range of orthopaedic
-                    conditions.
+                    <KineticText
+                      text="Comprehensive care across a wide range of orthopaedic conditions."
+                      mode="cinema"
+                    />
                   </h2>
                 </div>
               </div>

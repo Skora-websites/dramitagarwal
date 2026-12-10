@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import { type CSSProperties, useId, useState } from "react";
+import KineticText from "@/components/ui/kinetic-text";
 import { clinic, faqs } from "@/lib/content";
 
 function ChevronIcon() {
@@ -32,9 +33,13 @@ export default function FaqSection() {
           <div className="section-padding-large">
             <div className="faq-layout">
               <div className="faq-head">
-                <h2 className="faq-heading">FAQs</h2>
-                <p className="faq-subtitle">Your questions answered</p>
-                <p className="faq-contact">
+                <h2 className="faq-heading">
+                  <KineticText text="FAQs" mode="cinema" />
+                </h2>
+                <p className="faq-subtitle">
+                  <KineticText text="Your questions answered" mode="scrub" />
+                </p>
+                <p className="faq-contact" data-cinema-reveal="lift">
                   Can&apos;t find what you&apos;re looking for?{" "}
                   <a href={clinic.phoneHref}>Contact the clinic team</a>
                 </p>
@@ -47,7 +52,12 @@ export default function FaqSection() {
                   const answerId = `${baseId}-answer-${i}`;
 
                   return (
-                    <div className={`faq-row${open ? " is-open" : ""}`} key={item.q}>
+                    <div
+                      className={`faq-row${open ? " is-open" : ""}`}
+                      key={item.q}
+                      data-cinema-reveal="slide"
+                      style={{ "--reveal-delay": `${i * 55}ms` } as CSSProperties}
+                    >
                       <button
                         type="button"
                         className="faq-row-trigger"

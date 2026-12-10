@@ -6,7 +6,6 @@ import CarePathway from "@/components/arden/CarePathway";
 import FaqSection from "@/components/arden/FaqSection";
 import GallerySection from "@/components/arden/GallerySection";
 import ReviewsSection from "@/components/arden/ReviewsSection";
-import RevealAnimations from "@/components/arden/RevealAnimations";
 import ServicesSection from "@/components/arden/ServicesSection";
 import { getHomeArticles } from "@/lib/home-articles";
 
@@ -30,7 +29,6 @@ export default async function HomePage() {
         <GallerySection />
         <FaqSection />
       </div>
-      <RevealAnimations />
     </>
   );
 }

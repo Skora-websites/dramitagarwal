@@ -4,6 +4,7 @@ import Appointments from "@/components/AppointmentModalHost";
 import Navbar from "@/components/Navbar";
 import FooterHalftone from "@/components/FooterHalftone";
 import { CtaBand } from "@/components/ui/cta-band";
+import KineticText from "@/components/ui/kinetic-text";
 import ScrollReveal from "@/components/ScrollReveal";
 import { clinic } from "@/lib/content";
 import { getSettings } from "@/lib/admin/store";
@@ -148,9 +149,11 @@ export default function RootLayout({
           slogan="Orthopaedic surgery & joint care · Sector 26, Noida"
           title={
             <>
-              Walk in with pain.
+              <KineticText text="Walk in with pain." mode="cinema" />
               <br />
-              <span>Walk out with a plan.</span>
+              <span>
+                <KineticText text="Walk out with a plan." mode="cinema" />
+              </span>
             </>
           }
           subtitle="Eighteen years of orthopaedic practice and one approach: listen carefully, explain plainly, and treat only what needs treating. Consultations Monday to Saturday, 9:00 am – 10:00 pm, at Sector 26, Noida."

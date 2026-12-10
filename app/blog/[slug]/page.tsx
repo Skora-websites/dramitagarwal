@@ -1,4 +1,5 @@
 import { BookLink } from "@/components/ui/BookLink";
+import KineticText from "@/components/ui/kinetic-text";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -179,7 +180,7 @@ export default async function BlogPostPage({
 
         {/* Cover image */}
         {post.image ? (
-          <div className="blog-article-cover">
+          <div className="blog-article-cover" data-cinema-reveal="curtain">
             <Image
               src={post.image}
               alt={post.title}
@@ -200,7 +201,7 @@ export default async function BlogPostPage({
           />
 
           {/* Author box */}
-          <aside className="blog-article-author-box">
+          <aside className="blog-article-author-box" data-cinema-reveal="lift">
             <div className="blog-author-avatar avatar-initials">AA</div>
             <div>
               <div className="blog-article-author-name">Dr. Amit Aggrawal</div>
@@ -212,7 +213,7 @@ export default async function BlogPostPage({
           </aside>
 
           {/* CTA */}
-          <aside className="blog-article-cta">
+          <aside className="blog-article-cta" data-cinema-reveal="lift">
             <p>Living with joint or spine pain?</p>
             <div className="blog-article-cta-row">
               <BookLink className="btn btn--primary blog-article-cta-btn">
@@ -230,17 +231,23 @@ export default async function BlogPostPage({
       <section className="blog-related" aria-label="Related articles">
         <div className="blog-related-inner">
           <div className="blog-related-head">
-            <h2>Keep reading</h2>
-            <Link href="/blog" className="blog-related-all">
+            <h2>
+              <KineticText text="Keep reading" mode="cinema" />
+            </h2>
+            <Link href="/blog" className="blog-related-all" data-cinema-reveal="float">
               All articles <span aria-hidden="true">→</span>
             </Link>
           </div>
           <div className="blog-grid">
-            {related.map((item) => (
+            {related.map((item, index) => (
               <Link
                 key={item.slug}
                 href={`/blog/${item.slug}`}
                 className="blog-post-card is-linked"
+                data-cinema-reveal="lift"
+                style={
+                  { "--reveal-delay": `${index * 80}ms` } as React.CSSProperties
+                }
               >
                 {item.image ? (
                   <div className="blog-post-image-block">

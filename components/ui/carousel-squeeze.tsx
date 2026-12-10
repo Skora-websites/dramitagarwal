@@ -147,6 +147,8 @@ export type SqueezeCarouselProps = {
    * one-slide carousel. Default `640`.
    */
   simpleBelow?: number;
+  /** Maximum number of narrow tail slats shown on the right. Default `3`. */
+  maxSlats?: number;
   /** Extra classes for a single panel. */
   panelClassName?: string;
 } & Omit<ComponentProps<"div">, "onSelect">;
@@ -175,6 +177,7 @@ export function SqueezeCarousel({
   accentForeground = "var(--sq-accent-foreground, #f5f9fd)",
   label = "Featured",
   simpleBelow = 640,
+  maxSlats = 3,
   panelClassName,
   className,
   style,
@@ -184,7 +187,7 @@ export function SqueezeCarousel({
   const wrap = (i: number) => ((i % count) + count) % count;
 
   // Four columns plus a tail of slats. Fewer slides, shorter tail.
-  const slats = clamp(count - 4, 1, 3);
+  const slats = clamp(count - 4, 1, Math.max(1, maxSlats));
   const visible = 4 + slats;
 
   const reduced = useReducedMotion();

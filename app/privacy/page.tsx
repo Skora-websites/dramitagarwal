@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/legal/LegalPage";
+import KineticText from "@/components/ui/kinetic-text";
 import { clinic } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export default function PrivacyPage() {
       standfirst="What this website does with your information — written to describe what the site actually does, not what such notices usually claim."
       updated={UPDATED}
     >
-      <h2>Who is responsible</h2>
+      <h2><KineticText text="Who is responsible" mode="cinema" /></h2>
       <p>
         This website belongs to <strong>{clinic.name}</strong>, the practice of{" "}
         {clinic.doctor} ({clinic.credentials}), at {clinic.address}. The clinic
@@ -33,7 +34,7 @@ export default function PrivacyPage() {
         this page — they reach the person who handles these requests.
       </p>
 
-      <h2>The short version</h2>
+      <h2><KineticText text="The short version" mode="cinema" /></h2>
       <ul>
         <li>
           This site has <strong>no analytics, no advertising and no tracking</strong>{" "}
@@ -50,7 +51,7 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h2>What happens when you use the appointment form</h2>
+      <h2><KineticText text="What happens when you use the appointment form" mode="cinema" /></h2>
       <p>
         The form asks for a name, a mobile number and, optionally, the concern,
         a preferred date and time, and a short note about your symptoms. When you
@@ -81,7 +82,7 @@ export default function PrivacyPage() {
         phone line works exactly as well for booking.
       </p>
 
-      <h2>What the site collects on its own</h2>
+      <h2><KineticText text="What the site collects on its own" mode="cinema" /></h2>
       <table>
         <caption>Technical information recorded by the web server</caption>
         <thead>
@@ -121,7 +122,7 @@ export default function PrivacyPage() {
         stores them is listed under &ldquo;Who else is involved&rdquo; below.
       </p>
 
-      <h2>Cookies and local storage</h2>
+      <h2><KineticText text="Cookies and local storage" mode="cinema" /></h2>
       <p>
         Visitors to the public site receive no cookies and the site writes nothing
         to your browser&rsquo;s local storage. There is nothing to consent to and
@@ -137,7 +138,7 @@ export default function PrivacyPage() {
         analytics.
       </p>
 
-      <h2>Why the clinic is allowed to use this information</h2>
+      <h2><KineticText text="Why the clinic is allowed to use this information" mode="cinema" /></h2>
       <p>
         Under India&rsquo;s Digital Personal Data Protection Act, 2023, the clinic
         relies on:
@@ -158,7 +159,7 @@ export default function PrivacyPage() {
         and does not build profiles from it.
       </p>
 
-      <h2>Who else is involved</h2>
+      <h2><KineticText text="Who else is involved" mode="cinema" /></h2>
       <ul>
         <li>
           <strong>WhatsApp / Meta</strong> — carries the appointment message you
@@ -180,7 +181,7 @@ export default function PrivacyPage() {
         There are no payment processors on this site: no payment is taken online.
       </p>
 
-      <h2>How long information is kept</h2>
+      <h2><KineticText text="How long information is kept" mode="cinema" /></h2>
       <ul>
         <li>
           <strong>Appointment messages</strong> are kept while your enquiry or
@@ -202,7 +203,7 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h2>Your rights</h2>
+      <h2><KineticText text="Your rights" mode="cinema" /></h2>
       <p>
         You can ask the clinic to tell you what it holds about you, to correct
         anything wrong, and to erase information it no longer needs. You can also
@@ -223,14 +224,14 @@ export default function PrivacyPage() {
         created by the Digital Personal Data Protection Act, 2023.
       </p>
 
-      <h2>Children</h2>
+      <h2><KineticText text="Children" mode="cinema" /></h2>
       <p>
         This site is written for adults. Appointments for a child should be booked
         by a parent or legal guardian, who should send the enquiry and will be
         treated as the person responsible for that information.
       </p>
 
-      <h2>How the information is protected</h2>
+      <h2><KineticText text="How the information is protected" mode="cinema" /></h2>
       <p>
         The site is served over HTTPS. Staff accounts are password-protected with
         salted <code>scrypt</code> hashes, sessions are signed and checked on the
@@ -239,7 +240,7 @@ export default function PrivacyPage() {
         account and panel is limited to clinic staff.
       </p>
 
-      <h2>Changes to this notice</h2>
+      <h2><KineticText text="Changes to this notice" mode="cinema" /></h2>
       <p>
         If the site starts doing something new with information — analytics, an
         online payment step, an email newsletter — this notice must be updated

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import KineticText from "@/components/ui/kinetic-text";
 import { clinic } from "@/lib/content";
 import "./legal.css";
 
@@ -40,7 +41,9 @@ export default function LegalPage({
           <div className="legal-body">{children}</div>
 
           <aside className="legal-contact" aria-labelledby="legal-contact-heading">
-            <h2 id="legal-contact-heading">Questions or requests</h2>
+            <h2 id="legal-contact-heading">
+              <KineticText text="Questions or requests" mode="cinema" />
+            </h2>
             <p>
               Write to{" "}
               <a href={`mailto:${clinic.email}`}>{clinic.email}</a> or call{" "}

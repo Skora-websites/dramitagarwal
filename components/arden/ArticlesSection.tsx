@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import KineticText from "@/components/ui/kinetic-text";
 import type { BlogPostFull } from "@/lib/blog-content";
 
 /**
@@ -20,9 +21,16 @@ export default function ArticlesSection({ posts }: { posts: BlogPostFull[] }) {
         <div className="page-vertical-padding">
           <div className="home-article-content-wrapper">
             <div className="home-article-top-block section-top-block-gsap-animation">
-              <div className="home-article-caption">Articles</div>
+              <div className="home-article-caption" data-cinema-reveal="caption">
+                Articles
+              </div>
               <div className="home-article-section-title-block">
-                <h2>Orthopaedic Insights &amp; Joint Health</h2>
+                <h2>
+                  <KineticText
+                    text="Orthopaedic Insights & Joint Health"
+                    mode="cinema"
+                  />
+                </h2>
               </div>
             </div>
             <div className="blog-grid home-article-grid">
@@ -31,16 +39,26 @@ export default function ArticlesSection({ posts }: { posts: BlogPostFull[] }) {
                   href={`/blog/${post.slug}`}
                   key={post.slug}
                   className="blog-post-card"
+                  data-cinema-reveal="card-3d"
                   style={
-                    { "--reveal-delay": `${index * 60}ms` } as CSSProperties
+                    { "--reveal-delay": `${index * 120}ms` } as CSSProperties
                   }
                 >
                   {post.image ? (
-                    <div className="blog-post-image-block">
+                    <div
+                      className="blog-post-image-block"
+                      data-cinema-reveal="wipe-up"
+                      style={
+                        {
+                          "--reveal-delay": `${index * 120 + 70}ms`,
+                        } as CSSProperties
+                      }
+                    >
                       <Image
                         src={post.image}
                         alt={post.title}
                         fill
+                        loading="eager"
                         sizes="(max-width: 767px) 92vw, (max-width: 1199px) 45vw, 380px"
                         className="blog-post-image"
                       />

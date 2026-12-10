@@ -130,16 +130,17 @@ export default async function BlogPage({
               <Link
                 href={`/blog/${featured.slug}`}
                 className="blog-featured-card"
+                data-cinema-reveal="lift"
                 aria-label={featured.title}
               >
-                <div className="blog-featured-image-block">
+                <div className="blog-featured-image-block" data-cinema-reveal="curtain">
                   <Image
                     src={featured.image}
                     alt={featured.title}
                     fill
                     priority
                     sizes="(max-width: 991px) 92vw, 1160px"
-                    className="blog-featured-image image-gsap-animation"
+                    className="blog-featured-image image-gsap-animation anim-parallax"
                   />
                 </div>
                 <div className="blog-featured-content">
@@ -184,12 +185,21 @@ export default async function BlogPage({
                   <Link
                     href={`/blog/${post.slug}`}
                     className="blog-post-card"
+                    data-cinema-reveal="card-3d"
                     key={post.title}
                     style={
-                      { "--reveal-delay": `${index * 60}ms` } as React.CSSProperties
+                      { "--reveal-delay": `${index * 110}ms` } as React.CSSProperties
                     }
                   >
-                    <div className="blog-post-image-block">
+                    <div
+                      className="blog-post-image-block"
+                      data-cinema-reveal="wipe-up"
+                      style={
+                        {
+                          "--reveal-delay": `${index * 110 + 70}ms`,
+                        } as React.CSSProperties
+                      }
+                    >
                       <Image
                         src={post.image}
                         alt={post.title}

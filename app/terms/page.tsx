@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage from "@/components/legal/LegalPage";
+import KineticText from "@/components/ui/kinetic-text";
 import { clinic } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -20,7 +21,7 @@ export default function TermsPage() {
       standfirst="The rules for using this website. They cover the site itself — not the terms of your treatment, which are explained to you at the clinic."
       updated={UPDATED}
     >
-      <h2>What this website is</h2>
+      <h2><KineticText text="What this website is" mode="cinema" /></h2>
       <p>
         This site describes {clinic.name}, the practice of {clinic.doctor} (
         {clinic.credentials}), and publishes articles about orthopaedic care. It
@@ -33,7 +34,7 @@ export default function TermsPage() {
         is taken here.
       </p>
 
-      <h2>Not medical advice</h2>
+      <h2><KineticText text="Not medical advice" mode="cinema" /></h2>
       <div className="legal-callout">
         <p>
           <strong>
@@ -56,7 +57,7 @@ export default function TermsPage() {
         local emergency number or go to the nearest hospital emergency department.
       </p>
 
-      <h2>Appointment requests</h2>
+      <h2><KineticText text="Appointment requests" mode="cinema" /></h2>
       <ul>
         <li>
           Sending the form is a <strong>request</strong>, not a confirmed
@@ -76,7 +77,7 @@ export default function TermsPage() {
         </li>
       </ul>
 
-      <h2>Using the site properly</h2>
+      <h2><KineticText text="Using the site properly" mode="cinema" /></h2>
       <p>You agree not to:</p>
       <ul>
         <li>
@@ -103,7 +104,7 @@ export default function TermsPage() {
         the site.
       </p>
 
-      <h2>Content and ownership</h2>
+      <h2><KineticText text="Content and ownership" mode="cinema" /></h2>
       <p>
         The text, photographs, layout and design of this site belong to the clinic
         or are used with permission. The name and credentials of {clinic.doctor} and
@@ -117,7 +118,7 @@ export default function TermsPage() {
         permission from the clinic.
       </p>
 
-      <h2>Links to other services</h2>
+      <h2><KineticText text="Links to other services" mode="cinema" /></h2>
       <p>
         The site links to WhatsApp, Google Maps and social platforms. Those
         services are run by other companies under their own terms, and the clinic
@@ -126,7 +127,7 @@ export default function TermsPage() {
         them.
       </p>
 
-      <h2>Availability and accuracy</h2>
+      <h2><KineticText text="Availability and accuracy" mode="cinema" /></h2>
       <p>
         The clinic aims to keep the site accurate and available, but does not
         promise uninterrupted access or that every page is free of error. Pages
@@ -136,7 +137,7 @@ export default function TermsPage() {
         applies.
       </p>
 
-      <h2>Limits of liability</h2>
+      <h2><KineticText text="Limits of liability" mode="cinema" /></h2>
       <p>
         To the extent permitted by law, the clinic is not liable for indirect or
         consequential loss arising from use of this website or from reliance on its
@@ -145,21 +146,21 @@ export default function TermsPage() {
         negligence or for death or personal injury caused by negligence.
       </p>
 
-      <h2>Privacy</h2>
+      <h2><KineticText text="Privacy" mode="cinema" /></h2>
       <p>
         How information is handled is set out in the{" "}
         <Link href="/privacy">privacy notice</Link>, which forms part of these
         terms.
       </p>
 
-      <h2>Governing law</h2>
+      <h2><KineticText text="Governing law" mode="cinema" /></h2>
       <p>
         These terms are governed by the laws of India, and the courts at Gautam
         Buddh Nagar, Uttar Pradesh have jurisdiction over disputes about this
         website.
       </p>
 
-      <h2>Changes to these terms</h2>
+      <h2><KineticText text="Changes to these terms" mode="cinema" /></h2>
       <p>
         These terms may be updated as the site changes; the date at the top of this
         page shows the current version. Continuing to use the site after a change

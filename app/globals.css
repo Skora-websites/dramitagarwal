@@ -206,6 +206,38 @@ section[id] {
   color: var(--paper);
 }
 
+/* ---------- cinema progress & page transition ---------- */
+
+.cinema-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 260;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #2e66c4 0%, #6ea4f5 75%, #f2a65a 100%);
+  box-shadow: 0 0 12px rgba(46, 102, 196, 0.35);
+  will-change: transform;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0.72;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-transition-enter {
+  animation: pageEnter 0.55s var(--ease) both;
+}
+
 /* ---------- reveal ---------- */
 
 [data-reveal] {
@@ -249,6 +281,19 @@ section[id] {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+  .cinema-progress {
+    display: none;
+  }
+  .page-transition-enter {
+    animation: none;
+  }
+  .hero-headline-container,
+  .hero-doctor-frame,
+  .hero-credential-sub,
+  .hero-bottom-bar {
+    transform: none !important;
+    opacity: 1 !important;
+  }
   [data-reveal] {
     opacity: 1;
     transform: none;
@@ -284,8 +329,9 @@ section[id] {
 
 .nav.is-stuck {
   background: rgba(245, 249, 253, 0.96);
-  box-shadow: 0 18px 40px -12px rgba(10, 37, 64, 0.12), 0 4px 10px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 18px 40px -12px rgba(10, 37, 64, 0.14), 0 4px 10px rgba(0, 0, 0, 0.04);
   border-color: rgba(12, 31, 51, 0.18);
+  transform: translateY(-2px);
 }
 
 .nav-inner {
@@ -340,10 +386,29 @@ section[id] {
   gap: 4px;
 }
 
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.32s var(--ease);
+}
+
 .nav-link.is-active {
   font-weight: 700;
   color: #0a2540;
   opacity: 1;
+}
+
+.nav-link.is-active::after,
+.nav-link:hover::after {
+  transform: scaleX(1);
 }
 
 .nav-link:hover {
@@ -394,6 +459,11 @@ section[id] {
   border-color: #0c1f33;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(12, 31, 51, 0.15);
+}
+
+.nav-cta-btn:active,
+.hero-book-btn:active {
+  transform: scale(0.97);
 }
 
 .nav-cta-btn .nav-arrow {
@@ -476,7 +546,21 @@ section[id] {
 
 .mobile-menu li {
   border-bottom: 1px solid var(--line-light);
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 0.45s var(--ease),
+    transform 0.55s var(--ease);
 }
+
+.mobile-menu.is-open li {
+  opacity: 1;
+  transform: none;
+}
+
+.mobile-menu.is-open li:nth-child(1) { transition-delay: 0.08s; }
+.mobile-menu.is-open li:nth-child(2) { transition-delay: 0.14s; }
+.mobile-menu.is-open li:nth-child(3) { transition-delay: 0.2s; }
 
 .mobile-menu a.mobile-link {
   display: flex;
@@ -841,7 +925,9 @@ section[id] {
   position: absolute;
   top: var(--hero-head-top);
   left: 0;
-  transform: none;
+  transform: translate3d(0, calc(var(--hero-p, 0) * -105px), 0)
+    scale(calc(1 - var(--hero-p, 0) * 0.1));
+  opacity: calc(1 - var(--hero-p, 0) * 0.85);
   width: 100%;
   max-width: 100%;
   display: flex;
@@ -897,6 +983,12 @@ section[id] {
   letter-spacing: 0.05em;
   color: #143352;
   text-transform: none;
+  transform: translate3d(
+    calc(var(--hero-p, 0) * 32px),
+    calc(var(--hero-p, 0) * -40px),
+    0
+  );
+  opacity: calc(1 - var(--hero-p, 0) * 1.1);
   animation: fadeIn 1.2s var(--ease) 0.35s both;
 }
 
@@ -924,7 +1016,8 @@ section[id] {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  transform: none;
+  transform: translate3d(0, calc(var(--hero-p, 0) * -18px), 0)
+    scale(calc(1 + var(--hero-p, 0) * 0.055));
   background: transparent;
 }
 
@@ -951,12 +1044,15 @@ section[id] {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
+  transform: translate3d(0, calc(var(--hero-p, 0) * 36px), 0);
+  opacity: calc(1 - var(--hero-p, 0) * 1.15);
 }
 
 .hero-bottom-left {
   display: flex;
   align-items: center;
   gap: 18px;
+  animation: heroSlideUp 0.85s var(--ease) 0.25s both;
 }
 
 /* Small clinic note beside the CTA, fills the bottom-left corner */
@@ -1032,6 +1128,11 @@ section[id] {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  animation: heroSlideUp 0.85s var(--ease) 0.35s both;
+}
+
+.hero-stat-item:nth-child(2) {
+  animation-delay: 0.45s;
 }
 
 .hero-stat-item strong {
@@ -1064,6 +1165,17 @@ section[id] {
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes heroSlideUp {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 

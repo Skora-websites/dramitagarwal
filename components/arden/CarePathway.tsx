@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import KineticText from "@/components/ui/kinetic-text";
 import { carePathway } from "@/lib/content";
 
 /**
@@ -20,7 +21,7 @@ export default function CarePathway() {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const counterRef = useRef<HTMLSpanElement | null>(null);
-  const nodesRef = useRef<Array<HTMLSpanElement | null>>([]);
+  const stepsRef = useRef<Array<HTMLDivElement | null>>([]);
   const [travel, setTravel] = useState(0);
 
   const total = carePathway.length;
@@ -70,10 +71,21 @@ export default function CarePathway() {
 
     let x = 0;
     let lastIndex = -1;
+    let lastProgress = -1;
 
     const paint = () => {
       const progress = Math.min(1, Math.max(0, -x / travel));
-      section.style.setProperty("--p", progress.toFixed(4));
+      if (Math.abs(progress - lastProgress) > 0.001) {
+        lastProgress = progress;
+        section.style.setProperty("--p", progress.toFixed(4));
+
+        const activeFloat = progress * (total - 1);
+        stepsRef.current.forEach((stepEl, i) => {
+          if (!stepEl) return;
+          const focus = Math.max(0, 1 - Math.abs(i - activeFloat) * 0.72);
+          stepEl.style.setProperty("--step-focus", focus.toFixed(3));
+        });
+      }
 
       const index = Math.min(total - 1, Math.round(progress * (total - 1)));
       if (index === lastIndex) return;
@@ -82,8 +94,9 @@ export default function CarePathway() {
       if (counterRef.current) {
         counterRef.current.textContent = String(index + 1).padStart(2, "0");
       }
-      nodesRef.current.forEach((node, i) => {
-        node?.classList.toggle("is-past", i <= index);
+      stepsRef.current.forEach((stepEl, i) => {
+        stepEl?.classList.toggle("is-past", i <= index);
+        stepEl?.classList.toggle("is-active", i === index);
       });
     };
 
@@ -140,31 +153,40 @@ export default function CarePathway() {
         <div className="pathway-inner">
           <div className="pathway-head">
             <div>
-              <div className="pathway-label">Care pathway</div>
+              <div className="pathway-label" data-cinema-reveal="caption">
+                Care pathway
+              </div>
               <h2 className="pathway-title" id="pathway-title">
-                What to expect, from the first visit to recovery.
+                <KineticText
+                  text="What to expect, from the first visit to recovery."
+                  mode="cinema"
+                />
               </h2>
             </div>
-            <div className="pathway-count" aria-hidden="true">
+            <div className="pathway-count" aria-hidden="true" data-cinema-reveal="float">
               <span ref={counterRef}>01</span> / {String(total).padStart(2, "0")}
             </div>
           </div>
 
-          <div className="pathway-viewport" ref={viewportRef}>
+          <div
+            className="pathway-viewport"
+            ref={viewportRef}
+            data-cinema-reveal="float"
+          >
             <div className="pathway-rail" aria-hidden="true">
               <span className="pathway-rail-fill" />
             </div>
 
             <div className="pathway-track" ref={trackRef}>
               {carePathway.map((step, i) => (
-                <div className="pathway-step" key={step.title}>
-                  <span
-                    className="pathway-node"
-                    ref={(node) => {
-                      nodesRef.current[i] = node;
-                    }}
-                    aria-hidden="true"
-                  />
+                <div
+                  className={`pathway-step${i === 0 ? " is-past is-active" : ""}`}
+                  key={step.title}
+                  ref={(node) => {
+                    stepsRef.current[i] = node;
+                  }}
+                >
+                  <span className="pathway-node" aria-hidden="true" />
                   <div className="pathway-card">
                     <div className="pathway-step-number">
                       {String(i + 1).padStart(2, "0")}
