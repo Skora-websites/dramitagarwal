@@ -20,7 +20,7 @@ next-env.d.ts
 design-references/
 .tmp-*.log
 artifacts/
-videos/
+/videos/
 .agents/
 .shots/
 .perf/
