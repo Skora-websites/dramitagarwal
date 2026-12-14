@@ -1,9 +1,10 @@
 "use client";
 
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, useRef, useState } from "react";
 import Image from "next/image";
 import KineticText from "@/components/ui/kinetic-text";
-import { clinicVideos, youtubeChannelUrl, type ClinicVideo } from "@/lib/content";
+import { youtubeChannelUrl } from "@/lib/content";
+import type { PublicVideo } from "@/lib/public/site";
 
 function PlayIcon() {
   return (
@@ -37,32 +38,63 @@ function YoutubeBadgeIcon() {
   );
 }
 
-function VideoCard({
+function Poster({
   video,
-  index,
-  featured,
+  onPlay,
+  sizes,
+  label,
+  actionLabel,
+}: {
+  video: PublicVideo;
+  onPlay: () => void;
+  sizes: string;
+  label: boolean;
+  actionLabel: string;
+}) {
+  return (
+    <button
+      type="button"
+      className="video-poster-btn"
+      onClick={onPlay}
+      aria-label={actionLabel}
+    >
+      <Image
+        src={video.thumbnail}
+        alt={video.title}
+        fill
+        loading="eager"
+        sizes={sizes}
+        className="video-poster-img"
+      />
+      <span className="video-poster-scrim" aria-hidden="true" />
+      <span className="video-play-pill" aria-hidden="true">
+        <span className="video-play-circle">
+          <PlayIcon />
+        </span>
+        {label ? <span className="video-play-label">Play video</span> : null}
+      </span>
+    </button>
+  );
+}
+
+function FeaturedVideo({
+  video,
   playing,
   onPlay,
 }: {
-  video: ClinicVideo;
-  index: number;
-  featured?: boolean;
+  video: PublicVideo;
   playing: boolean;
   onPlay: () => void;
 }) {
   return (
     <article
-      className={`video-card${featured ? " is-featured" : ""}`}
-      data-cinema-reveal="card-3d"
-      style={{ "--reveal-delay": `${index * 110}ms` } as CSSProperties}
+      className={`video-feature${playing ? " is-playing" : ""}`}
+      data-cinema-reveal="curtain"
     >
-      <div
-        className="video-media"
-        data-cinema-reveal={featured ? "curtain" : "wipe-up"}
-        style={{ "--reveal-delay": `${index * 110 + 60}ms` } as CSSProperties}
-      >
+      <div className="video-media">
         {playing ? (
           <iframe
+            key={video.id}
             className="video-iframe"
             src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0`}
             title={video.title}
@@ -70,39 +102,64 @@ function VideoCard({
             allowFullScreen
           />
         ) : (
-          <button
-            type="button"
-            className="video-poster-btn"
-            onClick={onPlay}
-            aria-label={`Play video: ${video.title}`}
-          >
-            <Image
-              src={video.thumbnail}
-              alt={video.title}
-              fill
-              loading="eager"
-              sizes={
-                featured
-                  ? "(max-width: 991px) 94vw, 720px"
-                  : "(max-width: 991px) 94vw, 480px"
-              }
-              className="video-poster-img"
-            />
-            <span className="video-poster-scrim" aria-hidden="true" />
-            <span className="video-play-pill" aria-hidden="true">
-              <span className="video-play-circle">
-                <PlayIcon />
-              </span>
-              <span className="video-play-label">Play video</span>
-            </span>
-          </button>
+          <Poster
+            video={video}
+            onPlay={onPlay}
+            sizes="(max-width: 900px) 94vw, 760px"
+            label
+            actionLabel={`Play video: ${video.title}`}
+          />
         )}
       </div>
+      <div className="video-feature-body">
+        <div className="video-card-meta">
+          <span className="video-card-tag is-on-dark">
+            {playing ? "Now playing" : "Featured"}
+          </span>
+          <span className="video-card-tag is-on-dark">{video.tag}</span>
+        </div>
+        <h3 className="video-feature-title">{video.title}</h3>
+        <a
+          href={video.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="video-feature-link"
+        >
+          Watch on YouTube <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </article>
+  );
+}
 
+function CompactVideo({
+  video,
+  index,
+  onSelect,
+}: {
+  video: PublicVideo;
+  index: number;
+  onSelect: () => void;
+}) {
+  return (
+    <article
+      className="video-card is-compact"
+      data-cinema-reveal="card-3d"
+      style={{ "--reveal-delay": `${120 + index * 90}ms` } as CSSProperties}
+    >
+      <div className="video-media">
+        <Poster
+          video={video}
+          onPlay={onSelect}
+          sizes="(max-width: 900px) 40vw, 240px"
+          label={false}
+          actionLabel={`Play ${video.title} in the main panel`}
+        />
+      </div>
       <div className="video-card-body">
         <div className="video-card-meta">
           <span className="video-card-num">
-            {String(index + 1).padStart(2, "0")}
+            {String(index + 2).padStart(2, "0")}
           </span>
           <span className="video-card-tag">{video.tag}</span>
         </div>
@@ -120,8 +177,37 @@ function VideoCard({
   );
 }
 
-export default function VideoSection() {
-  const [playing, setPlaying] = useState<Record<string, boolean>>({});
+export default function VideoSection({ videos: source }: { videos: PublicVideo[] }) {
+  // The array order is the layout: index 0 is the big panel, 1–3 the rail.
+  const [videos, setVideos] = useState<PublicVideo[]>(() => source.slice(0, 4));
+  const [playing, setPlaying] = useState(false);
+  const featureRef = useRef<HTMLDivElement>(null);
+
+  const featured = videos[0];
+  const sideVideos = videos.slice(1);
+
+  if (!featured) return null;
+
+  /** Swap the picked video into the big panel; the old one takes its slot. */
+  const select = (index: number) => {
+    if (index === 0) {
+      setPlaying(true);
+      return;
+    }
+    setVideos((prev) => {
+      const next = [...prev];
+      [next[0], next[index]] = [next[index], next[0]];
+      return next;
+    });
+    setPlaying(true);
+
+    // On a phone the panel is above the card that was tapped: bring it back
+    // into view so the viewer sees the swap happen.
+    const box = featureRef.current?.getBoundingClientRect();
+    if (box && (box.top < 80 || box.bottom > window.innerHeight)) {
+      featureRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
 
   return (
     <section className="videos-section" id="videos" aria-labelledby="videos-heading">
@@ -142,19 +228,24 @@ export default function VideoSection() {
               </h2>
             </div>
 
-            <div className="videos-grid">
-              {clinicVideos.map((video, i) => (
-                <VideoCard
-                  key={video.id}
-                  video={video}
-                  index={i}
-                  featured={i === 0}
-                  playing={Boolean(playing[video.id])}
-                  onPlay={() =>
-                    setPlaying((prev) => ({ ...prev, [video.id]: true }))
-                  }
+            <div className="videos-layout">
+              <div className="video-feature-slot" ref={featureRef}>
+                <FeaturedVideo
+                  video={featured}
+                  playing={playing}
+                  onPlay={() => setPlaying(true)}
                 />
-              ))}
+              </div>
+              <div className="video-rail">
+                {sideVideos.map((video, i) => (
+                  <CompactVideo
+                    key={video.id}
+                    video={video}
+                    index={i}
+                    onSelect={() => select(i + 1)}
+                  />
+                ))}
+              </div>
             </div>
 
             <div className="videos-footer" data-cinema-reveal="float">

@@ -29,7 +29,7 @@ export default async function AdminLoginPage({
     <div className="admin-login">
       <div className="admin-login-brand">
         <strong>Clinic admin</strong>
-        <span>Noida Orthopaedic Clinic</span>
+        <span>Sports Wala Doctor</span>
       </div>
 
       {account ? (

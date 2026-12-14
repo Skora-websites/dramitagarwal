@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { clinic } from "@/lib/content";
-import { SITE_URL } from "@/lib/site";
+import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 import { jsonLd } from "@/lib/admin/sanitize";
 import {
   canonicalFor,
@@ -32,7 +32,7 @@ export async function generateMetadata({
   const post = getPublishedPost(slug);
   if (!post) return {};
 
-  // title: metaTitle + site suffix, else the blog title + suffix.
+  // title: the meta title when set, else the blog title — no site suffix.
   // description: metaDescription, else a 160-char plain-text excerpt.
   // keywords: omitted entirely when empty — never an empty tag.
   const keywords = keywordsFor(post);
@@ -60,15 +60,15 @@ export async function generateMetadata({
       publishedTime: post.dateIso,
       authors: [post.author],
       tags: [post.category, ...keywords, "orthopaedics", "Noida"],
-      images: image
-        ? [{ url: image, width: 1200, height: 630, alt: post.title }]
-        : [],
+      // No width/height here: the cover files are not all 1200×630, and a wrong
+      // declared size makes some networks letterbox or reject the card.
+      images: image ? [{ url: image, alt: post.title }] : [{ ...SHARE_IMAGE }],
     },
     twitter: {
       card: "summary_large_image",
       title: post.seo.ogTitle || title,
       description: post.seo.ogDescription || description,
-      images: image ? [image] : [],
+      images: image ? [image] : [SHARE_IMAGE.url],
     },
   };
 }
@@ -100,7 +100,7 @@ export default async function BlogPostPage({
     author: {
       "@type": "Person",
       name: "Dr. Amit Aggrawal",
-      jobTitle: "Orthopaedic Surgeon",
+      jobTitle: "Sports Injury Orthopaedic Surgeon",
       url: `${SITE_URL}/`,
     },
     publisher: {
@@ -206,15 +206,15 @@ export default async function BlogPostPage({
             <div>
               <div className="blog-article-author-name">Dr. Amit Aggrawal</div>
               <p className="blog-article-author-bio">
-                M.B.B.S, M.S (Orthopaedics) — joint replacement, spine and
-                sports-injury surgeon at {clinic.name}, Sector 26, Noida.
+                M.B.B.S, M.S (Orthopaedics) — ACL, knee and shoulder sports-injury
+                surgeon at {clinic.name}, Sector 26, Noida.
               </p>
             </div>
           </aside>
 
           {/* CTA */}
           <aside className="blog-article-cta" data-cinema-reveal="lift">
-            <p>Living with joint or spine pain?</p>
+            <p>Injured on the field or court?</p>
             <div className="blog-article-cta-row">
               <BookLink className="btn btn--primary blog-article-cta-btn">
                 Book an Appointment <span aria-hidden="true">→</span>

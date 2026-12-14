@@ -23,7 +23,8 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
       },
     ],
+    // Absolute and on the canonical origin; the sitemap and every canonical
+    // tag use the same host.
     sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
   };
 }

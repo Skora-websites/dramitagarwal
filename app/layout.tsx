@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Archivo_Black } from "next/font/google";
 import Appointments from "@/components/AppointmentModalHost";
 import Navbar from "@/components/Navbar";
@@ -19,9 +19,9 @@ const archivoBlack = Archivo_Black({
   display: "swap",
 });
 
-const title = "Dr. Amit Aggrawal | Orthopaedic Surgeon, Noida";
+const title = "Dr. Amit Aggrawal | Sports Injury Surgeon, Noida";
 const description =
-  "Dr. Amit Aggrawal — M.B.B.S, M.S (Orthopaedic Surgeon). Joint replacement, spine and sports injury specialist with 18+ years of experience at Noida Orthopaedic Clinic, Sector 26.";
+  "Dr. Amit Aggrawal — M.B.B.S, M.S (Orthopaedic Surgeon). ACL, knee, shoulder and sports injury specialist with 18+ years of experience at Sports Wala Doctor, Sector 26, Noida.";
 
 /**
  * Search Console's HTML-tag verification, when the clinic has entered a token in
@@ -45,17 +45,16 @@ export const metadata: Metadata = {
   description,
   applicationName: clinic.name,
   keywords: [
-    "orthopaedic surgeon Noida",
-    "knee replacement Noida",
-    "hip replacement Noida",
+    "sports injury doctor Noida",
     "ACL surgery Noida",
-    "spine surgeon Noida",
+    "knee ligament surgeon Noida",
+    "shoulder and rotator cuff surgeon Noida",
+    "sports orthopaedic Noida",
     "Dr Amit Aggrawal",
-    "Noida Orthopaedic Clinic",
+    "Sports Wala Doctor",
   ],
-  alternates: {
-    canonical: "/",
-  },
+  // No site-wide canonical: every public page names its own, and inheriting
+  // "/" made the 404 page and the admin screens claim to be the home page.
   robots: {
     index: true,
     follow: true,
@@ -67,22 +66,25 @@ export const metadata: Metadata = {
       "max-video-preview": -1,
     },
   },
+  // Only the invariants live here. Title, description, URL and image belong to
+  // the page, because a child's `openGraph` replaces this object rather than
+  // merging into it — setting them here made /privacy and /terms advertise the
+  // home page.
   openGraph: {
     type: "website",
-    url: SITE_URL,
     siteName: clinic.name,
     locale: "en_IN",
-    title,
-    description,
-    // The share image is drawn by app/opengraph-image.tsx at 1200×630. Leaving
-    // `images` unset here lets that convention supply it on every page that does
-    // not override it — a portrait photo cropped to 1.91:1 looked like a mistake.
   },
   twitter: {
     card: "summary_large_image",
-    title,
-    description,
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0a2540",
+  colorScheme: "light",
+  width: "device-width",
+  initialScale: 1,
 };
 
 const structuredData = {
@@ -90,7 +92,7 @@ const structuredData = {
   "@type": ["Physician", "MedicalClinic"],
   "@id": `${SITE_URL}/#clinic`,
   name: clinic.name,
-  alternateName: "Dr. Amit Aggrawal — Orthopaedic Surgeon, Noida",
+  alternateName: "Dr. Amit Aggrawal — Sports Injury Surgeon, Noida",
   description,
   url: `${SITE_URL}/`,
   image: `${SITE_URL}/images/portrait.jpg`,
@@ -128,7 +130,7 @@ const structuredData = {
   founder: {
     "@type": "Person",
     name: "Dr. Amit Aggrawal",
-    jobTitle: "Orthopaedic Surgeon",
+    jobTitle: "Sports Injury Orthopaedic Surgeon",
     medicalSpecialty: "Orthopedic",
     alumniOf: "JLN Medical College, Ajmer",
   },
@@ -137,6 +139,9 @@ const structuredData = {
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Contact details and social links live in the panel; the footer prints them.
+  const settings = getSettings();
+
   return (
     <html lang="en-IN" className={archivoBlack.variable}>
       <body>
@@ -146,29 +151,34 @@ export default function RootLayout({
         <Navbar />
         <main id="main">{children}</main>
         <CtaBand
-          slogan="Orthopaedic surgery & joint care · Sector 26, Noida"
+          slogan="Sports injury & return-to-play care · Sector 26, Noida"
           title={
             <>
-              <KineticText text="Walk in with pain." mode="cinema" />
+              <KineticText text="Stopped by an injury." mode="cinema" />
               <br />
               <span>
-                <KineticText text="Walk out with a plan." mode="cinema" />
+                <KineticText text="Back in the game." mode="cinema" />
               </span>
             </>
           }
-          subtitle="Eighteen years of orthopaedic practice and one approach: listen carefully, explain plainly, and treat only what needs treating. Consultations Monday to Saturday, 9:00 am – 10:00 pm, at Sector 26, Noida."
+          subtitle="Eighteen years of orthopaedic practice and one approach: find the injury, explain it plainly, and rebuild you for your sport. Consultations Monday to Saturday, 9:00 am – 10:00 pm, at Sector 26, Noida."
           callToAction={{
             text: "Book an appointment",
             book: true,
           }}
           backgroundImage="/images/stock/consult-laptop.jpg"
           contactInfo={{
-            website: "noidaorthopedicclinic.com",
+            website: "sportswaladoctor.com",
             phone: clinic.phone,
             address: "Ground Floor, B2, Sector 26, Noida",
           }}
         />
-        <FooterHalftone />
+        <FooterHalftone
+          contact={settings.contact}
+          socials={settings.socials}
+          whatsapp={settings.integrations.whatsappNumber}
+          siteName={settings.siteName}
+        />
         <ScrollReveal />
         <Appointments />
         <script

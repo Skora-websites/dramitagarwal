@@ -2,16 +2,39 @@ import type { Metadata } from "next";
 import LegalPage from "@/components/legal/LegalPage";
 import KineticText from "@/components/ui/kinetic-text";
 import { clinic } from "@/lib/content";
+import { SHARE_IMAGE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Privacy notice | Dr. Amit Aggrawal, Noida Orthopaedic Clinic",
+  title: "Privacy notice | Dr. Amit Aggrawal, Sports Wala Doctor",
   description:
     "What this website does with your information: no analytics, no advertising cookies, an appointment form that only opens WhatsApp, and how to ask for access, correction or deletion.",
   alternates: { canonical: "/privacy" },
   robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    url: "/privacy",
+    title: "Privacy notice | Dr. Amit Aggrawal, Sports Wala Doctor",
+    description:
+      "What this website does with your information: no analytics, no advertising cookies, and how to ask for access, correction or deletion.",
+    images: [{ ...SHARE_IMAGE }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [SHARE_IMAGE.url],
+  },
 };
 
-const UPDATED = "2 December 2026";
+const UPDATED = "14 December 2026";
+
+/** One prefilled request per right, so the email arrives already labelled. */
+function requestHref(subject: string) {
+  const body =
+    "Please include: your full name, the phone number you used, and what you would like us to do. " +
+    "We may ask one or two questions to confirm the request is yours.";
+  return `mailto:${clinic.email}?subject=${encodeURIComponent(
+    `Data request — ${subject}`,
+  )}&body=${encodeURIComponent(body)}`;
+}
 
 export default function PrivacyPage() {
   return (
@@ -58,6 +81,32 @@ export default function PrivacyPage() {
         submit it, the site composes a text message and opens WhatsApp with that
         message ready to send.
       </p>
+      <table>
+        <caption>What the appointment request contains, and why</caption>
+        <thead>
+          <tr>
+            <th scope="col">Information</th>
+            <th scope="col">Why it is needed</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Patient name</td>
+            <td>So the clinic knows who the appointment is for.</td>
+          </tr>
+          <tr>
+            <td>Mobile number</td>
+            <td>The only way the clinic confirms or changes a slot.</td>
+          </tr>
+          <tr>
+            <td>Sport or injury, preferred date and slot, short note (all optional)</td>
+            <td>
+              To offer a suitable time and to know whether the request is urgent.
+              The note may describe a health condition, so treat it as sensitive.
+            </td>
+          </tr>
+        </tbody>
+      </table>
       <div className="legal-callout">
         <p>
           <strong>Nothing is transmitted when you press the form&rsquo;s button.</strong>{" "}
@@ -114,8 +163,28 @@ export default function PrivacyPage() {
               is installed on this site.
             </td>
           </tr>
+          <tr>
+            <td>Staff sign-in records</td>
+            <td>
+              Name, email, IP address and browser identification of the device
+              used to sign in to the content panel. Kept so a clinic account can be
+              recognised and misuse investigated, and removed when the session
+              ends or after seven days, whichever is sooner.
+            </td>
+          </tr>
         </tbody>
       </table>
+
+      <h2><KineticText text="Videos on this page" mode="cinema" /></h2>
+      <p>
+        The clinic&rsquo;s videos are hosted on YouTube. Nothing is loaded from
+        YouTube until you press play: until then you see a still picture from this
+        site. When you press play, the video opens in YouTube&rsquo;s
+        privacy-enhanced player at <code>youtube-nocookie.com</code>. At that
+        point Google receives your IP address, your browser identification and the
+        fact that you watched this page&rsquo;s video, and its own privacy terms
+        apply. Nothing is sent if you never press play.
+      </p>
       <p>
         Server logs are kept only as long as they are useful for security and
         fault-finding, and are then deleted or overwritten. The web host that
@@ -203,32 +272,71 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
+      <h2><KineticText text="Consent, and how to withdraw it" mode="cinema" /></h2>
+      <p>
+        The clinic handles an appointment message because you chose to send it.
+        That choice is the permission, and it covers arranging and answering your
+        appointment — nothing else. Sending the form does <strong>not</strong>{" "}
+        sign you up for marketing. This site has no newsletter, no SMS list and no
+        advertising, so there is nothing promotional to opt out of.
+      </p>
+      <p>
+        You can withdraw permission at any time. The simplest way is to say so in
+        the WhatsApp thread, on the phone, or by email. Withdrawing stops further
+        contact from the clinic about that enquiry; the clinic will then delete
+        what it no longer needs. Records it is required to keep — for example a
+        medical record once you are a patient — are kept for the period the law
+        requires, and you will be told when that applies.
+      </p>
+
       <h2><KineticText text="Your rights" mode="cinema" /></h2>
       <p>
         You can ask the clinic to tell you what it holds about you, to correct
-        anything wrong, and to erase information it no longer needs. You can also
-        withdraw consent for further contact at any time — the simplest way is to
-        say so in the WhatsApp thread or on the phone.
+        anything wrong, to erase information it no longer needs, and to stop using
+        your information for a purpose you no longer want. These requests start
+        with a message — email about any of them with the buttons below.
       </p>
+      <ul className="legal-request-list">
+        <li>
+          <a href={requestHref("access my information")}>
+            Ask what you hold about me
+          </a>
+        </li>
+        <li>
+          <a href={requestHref("correct my information")}>Correct my details</a>
+        </li>
+        <li>
+          <a href={requestHref("erase my information")}>Delete my information</a>
+        </li>
+        <li>
+          <a href={requestHref("withdraw consent")}>Withdraw permission</a>
+        </li>
+      </ul>
       <p>
         Requests are handled by the contact at the end of this page. Because
-        health information is sensitive, the clinic may ask you a question or two
-        to confirm that the request is really yours before disclosing or deleting
-        anything. If a request cannot be met — for example, where the clinic is
-        required to keep a medical record — you will be told which obligation
-        applies.
+        health information is sensitive, the clinic may ask a question or two to
+        confirm that the request is really yours before disclosing or deleting
+        anything. A request is answered as soon as the clinic can, and within any
+        period the law requires. If a request cannot be met — for example, where
+        the clinic is required to keep a medical record — you will be told which
+        obligation applies.
       </p>
       <p>
         If you are not satisfied with the clinic&rsquo;s response, you may complain
         to the <strong>Data Protection Board of India</strong>, the authority
-        created by the Digital Personal Data Protection Act, 2023.
+        created by the Digital Personal Data Protection Act, 2023. The clinic will
+        give you the details it holds that are needed for that complaint.
       </p>
 
       <h2><KineticText text="Children" mode="cinema" /></h2>
       <p>
-        This site is written for adults. Appointments for a child should be booked
-        by a parent or legal guardian, who should send the enquiry and will be
-        treated as the person responsible for that information.
+        This site is written for adults. Under the Digital Personal Data
+        Protection Act, 2023 a person under 18 is a child, and their information
+        needs a parent or guardian&rsquo;s consent. Appointments for a child must
+        be booked by a parent or legal guardian, who sends the enquiry and is
+        treated as the person responsible for that information. The site does not
+        ask a child to send details directly, and it does not profile anyone for
+        advertising.
       </p>
 
       <h2><KineticText text="How the information is protected" mode="cinema" /></h2>

@@ -35,7 +35,7 @@ export default function AboutSection() {
               <div className="about2-portrait-frame" data-cinema-reveal="curtain">
                 <Image
                   src="/images/dr-amit-about.jpg"
-                  alt="Dr. Amit Aggrawal, orthopaedic surgeon"
+                  alt="Dr. Amit Aggrawal, sports injury orthopaedic surgeon"
                   width={800}
                   height={1000}
                   sizes="(max-width: 767px) 90vw, 45vw"

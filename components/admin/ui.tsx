@@ -412,7 +412,12 @@ export function ImageField({
 }) {
   const [value, setValue] = useState(defaultValue);
   const [picking, setPicking] = useState(false);
-  const [uploadState, uploadAction] = useActionState(uploadImageAction, EMPTY);
+  // Called directly rather than through a nested <form>: the editor puts this
+  // field inside its own form, and a form inside a form is invalid HTML that
+  // browsers handle unpredictably (the upload simply never reached the server).
+  const [uploadState, setUploadState] = useState<ActionState>(EMPTY);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   const [options, setOptions] = useState(images);
   // A path can point at a file that is not there (deleted upload, typo, a
   // library image removed from the repo). Say so instead of showing a broken
@@ -430,6 +435,26 @@ export function ImageField({
       );
     }
   }, [uploadState]);
+
+  const upload = async () => {
+    const file = fileRef.current?.files?.[0];
+    if (!file) {
+      setUploadState({ ok: false, message: "Choose a file to upload." });
+      return;
+    }
+    const data = new FormData();
+    data.set("file", file);
+    setUploading(true);
+    try {
+      const result = await uploadImageAction(EMPTY, data);
+      setUploadState(result);
+    } catch {
+      setUploadState({ ok: false, message: "The upload failed. Try again." });
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
 
   return (
     <div className="admin-field">
@@ -489,18 +514,24 @@ export function ImageField({
 
           {picking ? (
             <div className="admin-picker">
-              <form action={uploadAction} className="admin-image-actions">
+              <div className="admin-image-actions">
                 <input
+                  ref={fileRef}
                   className="admin-file-input"
                   type="file"
                   name="file"
                   accept="image/jpeg,image/png,image/webp,image/avif"
                   aria-label="Upload a new image"
                 />
-                <SubmitButton variant="ghost" small pendingLabel="Uploading…">
-                  Upload
-                </SubmitButton>
-              </form>
+                <button
+                  type="button"
+                  className="admin-btn admin-btn--ghost admin-btn--sm"
+                  onClick={upload}
+                  disabled={uploading}
+                >
+                  {uploading ? "Uploading…" : "Upload"}
+                </button>
+              </div>
               {uploadState.message ? (
                 <p
                   className={`admin-hint${uploadState.ok ? "" : " admin-error"}`}

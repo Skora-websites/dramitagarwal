@@ -1,13 +1,13 @@
 import type { CSSProperties } from "react";
+import Image from "next/image";
 import KineticText from "@/components/ui/kinetic-text";
-import {
-  reviewHero,
-  reviewMarquee,
-  reviewRating,
-  type ClinicReview,
-} from "@/lib/content";
+import { reviewRating } from "@/lib/content";
+import type { PublicTestimonial } from "@/lib/public/site";
 import GradientNoise from "@/components/ui/gradient-noise";
 import { Stars } from "./icons";
+
+const GOOGLE_FALLBACK =
+  "https://www.google.com/maps/search/?api=1&query=Dr+Amit+Aggrawal+Noida";
 
 /** "Moni Rithik" → "MR". Two letters read better than one at this size. */
 function initialsOf(name: string) {
@@ -19,56 +19,49 @@ function initialsOf(name: string) {
     .join("");
 }
 
-function ReviewerAvatar({
-  name,
-  large,
-}: {
-  name: string;
-  large?: boolean;
-}) {
-  return (
-    <div
-      className={`reviewer-image avatar-initials${large ? " is-large" : ""}`}
-      aria-hidden="true"
-    >
-      {initialsOf(name)}
-    </div>
-  );
-}
-
 /** Every card is a link to that review on Google, where the full text lives. */
-const linkProps = (review: ClinicReview) => ({
-  href: review.href,
+const linkProps = (review: PublicTestimonial) => ({
+  href: review.href || GOOGLE_FALLBACK,
   target: "_blank",
   rel: "noopener noreferrer",
   title: "Read the full review on Google",
   "aria-label": `Read ${review.name}'s review on Google (opens in a new tab)`,
 });
 
-function MarqueeCard({
-  item,
-  size,
-}: {
-  item: ClinicReview;
-  size: "small" | "large";
-}) {
+function ReviewCard({ item }: { item: PublicTestimonial }) {
   return (
-    <a {...linkProps(item)} className={`review-card review-card-link ${size}`}>
-      <div className="review-card-rating-icon-block">
-        <Stars count={5} className="icon-18px" />
+    <a {...linkProps(item)} className="tst-card">
+      <div className="tst-card-top">
+        <span className="tst-stars">
+          <Stars count={5} className="icon-14px" />
+        </span>
+        <span className="tst-google">Google</span>
       </div>
-      <div className="review-card-text-block">{item.quote}</div>
-      <div className="reviewer-details-block">
-        <ReviewerAvatar name={item.name} />
-        <div className="reviewer-info">
-          <div className="reviewer-name">{item.name}</div>
-        </div>
+      <p className="tst-card-quote">“{item.quote}”</p>
+      <div className="tst-card-foot">
+        <span className="tst-avatar" aria-hidden="true">
+          {initialsOf(item.name)}
+        </span>
+        <span className="tst-who">
+          <span className="tst-name">{item.name}</span>
+          <span className="tst-meta">{item.date}</span>
+        </span>
       </div>
     </a>
   );
 }
 
-export default function ReviewsSection() {
+export default function ReviewsSection({
+  testimonials,
+}: {
+  testimonials: PublicTestimonial[];
+}) {
+  const hero =
+    testimonials.find((item) => item.featured) ?? testimonials[0] ?? null;
+  const rest = testimonials.filter((item) => item !== hero);
+
+  if (!hero) return null;
+
   return (
     <section className="review" id="stories">
       <GradientNoise />
@@ -76,108 +69,110 @@ export default function ReviewsSection() {
         <div className="page-vertical-padding">
           <div className="section-padding-large">
             <div className="review-content-wrapper">
-              <div className="review-top-block section-top-block-gsap-animation">
-                <div className="section-caption">
-                  <div className="label-text-l2" data-cinema-reveal="caption">
-                    Patient stories
+              <div className="review-head section-top-block-gsap-animation">
+                <div className="review-head-copy">
+                  <div className="section-caption">
+                    <div className="label-text-l2" data-cinema-reveal="caption">
+                      Patient stories
+                    </div>
+                  </div>
+                  <div className="review-title-block">
+                    <h2>
+                      <KineticText
+                        text="Stories of trust, care, and life-changing returns to sport."
+                        mode="cinema"
+                      />
+                    </h2>
                   </div>
                 </div>
-                <div className="review-title-block">
-                  <h2>
-                    <KineticText
-                      text="Stories of trust, care, and life-changing orthopaedic outcomes."
-                      mode="cinema"
-                    />
-                  </h2>
+                <div
+                  className="tst-score"
+                  data-cinema-reveal="float"
+                  style={{ "--reveal-delay": "160ms" } as CSSProperties}
+                >
+                  <div className="tst-score-line">
+                    <span className="tst-score-num">{reviewRating.score}</span>
+                    <span className="tst-score-den">/5</span>
+                    <span className="tst-stars tst-score-stars">
+                      <Stars count={5} className="icon-14px" />
+                    </span>
+                  </div>
+                  <div className="tst-score-copy">
+                    Based on {reviewRating.count} Google reviews
+                  </div>
                 </div>
               </div>
+
               <div className="review-content-block">
                 <a
-                  {...linkProps(reviewHero)}
-                  className="review-large-card review-card-link"
+                  {...linkProps(hero)}
+                  className="tst-feature"
                   data-cinema-reveal="curtain"
                 >
-                  <div className="review-large-card-content">
-                    <div
-                      className="review-card-rating-icon-block"
-                      data-cinema-reveal="float"
-                      style={{ "--reveal-delay": "120ms" } as CSSProperties}
-                    >
-                      <Stars count={5} className="icon-24px" />
-                    </div>
-                    <div
-                      className="review-card-text-block large-card"
-                      data-cinema-reveal="float"
-                      style={{ "--reveal-delay": "180ms" } as CSSProperties}
-                    >
-                      <div className="heading-style-h6">“{reviewHero.quote}”</div>
-                    </div>
-                    <div
-                      className="reviewer-details-block"
-                      data-cinema-reveal="float"
-                      style={{ "--reveal-delay": "240ms" } as CSSProperties}
-                    >
-                      <ReviewerAvatar name={reviewHero.name} large />
-                      <div className="reviewer-info">
-                        <div className="reviewer-name large-card">
-                          {reviewHero.name}
-                        </div>
-                        <div className="reviewer-designation large-card">
-                          Google review · {reviewHero.date}
-                        </div>
-                      </div>
-                    </div>
+                  <div className="tst-feature-media">
+                    <Image
+                      src="/images/gallery/sports-badminton-recovery.jpg"
+                      alt="Patient playing badminton again after shoulder surgery"
+                      fill
+                      sizes="(max-width: 900px) 94vw, 420px"
+                      className="tst-feature-img"
+                    />
+                    <span className="tst-feature-scrim" aria-hidden="true" />
                   </div>
-                  <div className="review-large-card-rating-block">
-                    <div
-                      className="review-large-card-rating"
-                      data-cinema-reveal="slide-right"
-                      style={{ "--reveal-delay": "160ms" } as CSSProperties}
-                    >
-                      <div className="heading-style-h1">{reviewRating.score}</div>
-                      <div className="review-rating-label">/5</div>
-                    </div>
-                    <div
-                      data-cinema-reveal="slide-right"
-                      style={{ "--reveal-delay": "220ms" } as CSSProperties}
-                    >
-                      Based on {reviewRating.count} Google reviews.
-                      <span className="review-large-card-link-hint">
-                        Read this review <span aria-hidden="true">↗</span>
+                  <div className="tst-feature-body">
+                    <span className="tst-quote-mark" aria-hidden="true">
+                      “
+                    </span>
+                    <blockquote className="tst-feature-quote">
+                      {hero.quote}
+                    </blockquote>
+                    <div className="tst-feature-foot">
+                      <span className="tst-avatar" aria-hidden="true">
+                        {initialsOf(hero.name)}
+                      </span>
+                      <span className="tst-who">
+                        <span className="tst-name">{hero.name}</span>
+                        <span className="tst-meta">
+                          Google review{hero.date ? ` · ${hero.date}` : ""}
+                        </span>
+                      </span>
+                      <span className="tst-go">
+                        Read review <span aria-hidden="true">↗</span>
                       </span>
                     </div>
                   </div>
                 </a>
+
                 <div
-                  className="review-small-cards-marquee-block"
+                  className="tst-rail"
                   data-cinema-reveal="float"
                   style={{ "--reveal-delay": "120ms" } as CSSProperties}
                 >
-                  <div className="review-card-marquee">
+                  <div className="tst-rail-head">
+                    <span className="tst-rail-label">More patient stories</span>
+                    <span className="tst-rail-hint" aria-hidden="true">
+                      Hover to pause
+                    </span>
+                  </div>
+                  <div className="tst-marquee">
                     <div
-                      className="review-card-inner"
-                      style={{ animationDuration: `${reviewMarquee.length * 9}s` }}
+                      className="tst-reel"
+                      style={
+                        {
+                          animationDuration: `${Math.max(rest.length, 1) * 9}s`,
+                        } as CSSProperties
+                      }
                     >
-                      {reviewMarquee.map((item, index) => (
-                        <MarqueeCard
-                          item={item}
-                          size={index % 3 === 0 ? "large" : "small"}
-                          key={`a-${item.name}`}
-                        />
-                      ))}
-                    </div>
-                    <div
-                      className="review-card-inner"
-                      aria-hidden="true"
-                      style={{ animationDuration: `${reviewMarquee.length * 9}s` }}
-                    >
-                      {reviewMarquee.map((item, index) => (
-                        <MarqueeCard
-                          item={item}
-                          size={index % 3 === 0 ? "large" : "small"}
-                          key={`b-${item.name}`}
-                        />
-                      ))}
+                      <div className="tst-track">
+                        {rest.map((item) => (
+                          <ReviewCard item={item} key={`a-${item.name}`} />
+                        ))}
+                      </div>
+                      <div className="tst-track" aria-hidden="true" inert>
+                        {rest.map((item) => (
+                          <ReviewCard item={item} key={`b-${item.name}`} />
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>

@@ -33,43 +33,44 @@ const ALLOWED_STYLES: Record<string, Record<string, RegExp[]>> = {
   "*": STYLE_RULES,
 };
 
+const ALLOWED_TAGS = [
+  "p", "br", "hr", "div", "span",
+  "h1", "h2", "h3", "h4", "h5", "h6",
+  "strong", "b", "em", "i", "u", "s", "strike", "sub", "sup", "mark", "small",
+  "blockquote", "pre", "code",
+  "ul", "ol", "li",
+  "a",
+  "img", "figure", "figcaption",
+  "table", "thead", "tbody", "tfoot", "tr", "th", "td", "caption", "colgroup", "col",
+];
+
+const TAG_ATTRIBUTES: Record<string, string[]> = {
+  a: ["href", "title", "target", "rel"],
+  img: ["src", "alt", "title", "width", "height"],
+  td: ["colspan", "rowspan"],
+  th: ["colspan", "rowspan", "scope"],
+  ol: ["start", "type"],
+  ul: ["type"],
+  table: ["border", "cellpadding", "cellspacing"],
+  col: ["span", "width"],
+  colgroup: ["span"],
+};
+
+/**
+ * `style` is listed on every tag, not only under `all`. sanitize-html checks the
+ * inline-style allowlist against the tag's own list, so a colour on `<strong>`
+ * would otherwise be stripped even though `all: ["style"]` is set.
+ */
+const ALLOWED_ATTRIBUTES: Record<string, string[]> = {
+  all: ["style"],
+  ...Object.fromEntries(
+    ALLOWED_TAGS.map((tag) => [tag, [...(TAG_ATTRIBUTES[tag] ?? []), "style"]]),
+  ),
+};
+
 const OPTIONS: sanitizeHtml.IOptions = {
-  allowedTags: [
-    "p", "br", "hr", "div", "span",
-    "h1", "h2", "h3", "h4", "h5", "h6",
-    "strong", "b", "em", "i", "u", "s", "strike", "sub", "sup", "mark", "small",
-    "blockquote", "pre", "code",
-    "ul", "ol", "li",
-    "a",
-    "img", "figure", "figcaption",
-    "table", "thead", "tbody", "tfoot", "tr", "th", "td", "caption", "colgroup", "col",
-  ],
-  allowedAttributes: {
-    a: ["href", "title", "target", "rel"],
-    img: ["src", "alt", "title", "width", "height"],
-    td: ["colspan", "rowspan", "style"],
-    th: ["colspan", "rowspan", "style", "scope"],
-    ol: ["start", "type"],
-    ul: ["type"],
-    table: ["style", "border", "cellpadding", "cellspacing"],
-    col: ["span", "width"],
-    colgroup: ["span"],
-    p: ["style"],
-    div: ["style"],
-    span: ["style"],
-    h1: ["style"],
-    h2: ["style"],
-    h3: ["style"],
-    h4: ["style"],
-    h5: ["style"],
-    h6: ["style"],
-    li: ["style"],
-    blockquote: ["style"],
-    figure: ["style"],
-    figcaption: ["style"],
-    tr: ["style"],
-    all: ["style"],
-  },
+  allowedTags: ALLOWED_TAGS,
+  allowedAttributes: ALLOWED_ATTRIBUTES,
   allowedStyles: ALLOWED_STYLES,
   allowedSchemes: ["http", "https", "mailto", "tel"],
   allowedSchemesByTag: { img: ["http", "https"] },

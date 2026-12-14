@@ -67,10 +67,10 @@ export default function Hero() {
           <div className="hero-doctor-stage">
             <div className="hero-doctor-frame">
               <Image
-                src="/images/dr-amit-cutout.webp"
-                alt="Dr. Amit Aggrawal, Senior Orthopaedic Surgeon"
-                width={896}
-                height={1200}
+                src="/images/dr-amit-hero-cutout.webp"
+                alt="Dr. Amit Aggrawal, sports injury orthopaedic surgeon"
+                width={1024}
+                height={1234}
                 priority
                 className="hero-doctor-img"
                 sizes="(max-width: 767px) 90vw, 40vw"
@@ -89,7 +89,7 @@ export default function Hero() {
                 Book Appointment <span className="arrow">→</span>
               </button>
               <div className="hero-corner-note" aria-hidden="true">
-                <strong>Noida Orthopaedic Clinic</strong>
+                <strong>Sports Wala Doctor</strong>
                 <span>Sector 26, Noida · Mon–Sat, 9 am – 10 pm</span>
               </div>
             </div>

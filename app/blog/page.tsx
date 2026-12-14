@@ -3,28 +3,34 @@ import Image from "next/image";
 import Link from "next/link";
 import KineticGrid from "@/components/ui/kinetic-grid";
 import { getPublishedPosts } from "@/lib/public/blogs";
+import { keywordsOf, pageSeoFor } from "@/lib/public/site";
+import { jsonLd } from "@/lib/admin/sanitize";
+import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Blog | Dr. Amit Aggrawal — Orthopaedic Surgeon, Noida",
-  description:
-    "Plain-language articles on joint replacement, sports injuries, spine care and recovery from Dr. Amit Aggrawal, orthopaedic surgeon at Noida Orthopaedic Clinic.",
-  keywords: [
-    "orthopaedic blog Noida",
-    "joint replacement articles",
-    "knee replacement recovery",
-    "sports injury advice",
-    "spine care Noida",
-    "Dr Amit Aggrawal blog",
-  ],
-  alternates: { canonical: "/blog" },
-  openGraph: {
-    type: "website",
-    url: "/blog",
-    title: "Orthopaedic Insights & Joint Health | Dr. Amit Aggrawal",
-    description:
-      "Plain-language articles on joint replacement, sports injuries, spine care and recovery — written for patients, not textbooks.",
-  },
-};
+/** The blog listing's search appearance, edited under Settings → Page SEO. */
+export function generateMetadata(): Metadata {
+  const seo = pageSeoFor("blog");
+  return {
+    title: seo.title,
+    description: seo.description,
+    keywords: keywordsOf(seo),
+    alternates: { canonical: seo.canonical || "/blog" },
+    robots: { index: seo.index, follow: seo.follow },
+    openGraph: {
+      type: "website",
+      url: seo.canonical || "/blog",
+      title: seo.title,
+      description: seo.description,
+      images: [{ ...SHARE_IMAGE }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: seo.title,
+      description: seo.description,
+      images: [SHARE_IMAGE.url],
+    },
+  };
+}
 
 const PER_PAGE = 6;
 
@@ -33,11 +39,10 @@ export const revalidate = 60;
 
 const categories = [
   "All",
-  "Joint Replacement",
+  "ACL & Knee",
+  "Shoulder Care",
   "Sports Medicine",
-  "Spine Care",
   "Recovery & Rehab",
-  "Bone Health",
 ];
 
 function href(category: string, page: number) {
@@ -87,8 +92,33 @@ export default async function BlogPage({
   const featured = current === 1 && pageItems.length > 0 ? pageItems[0] : null;
   const posts = current === 1 ? pageItems.slice(1) : pageItems;
 
+  // The listing is a Blog, not a single article. Naming its posts lets a search
+  // engine connect the index to the articles it already ranks individually.
+  const blogJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "@id": `${SITE_URL}/blog#blog`,
+    name: "Sports Injury Journal — Dr. Amit Aggrawal",
+    description:
+      "Plain-language articles on ACL, knee and shoulder injuries, and return to play, written by Dr. Amit Aggrawal at Sports Wala Doctor, Noida.",
+    url: `${SITE_URL}/blog`,
+    inLanguage: "en-IN",
+    publisher: { "@id": `${SITE_URL}/#clinic` },
+    blogPost: blogPosts.map((post) => ({
+      "@type": "BlogPosting",
+      headline: post.title,
+      url: `${SITE_URL}/blog/${post.slug}`,
+      datePublished: post.dateIso,
+      author: { "@type": "Person", name: post.author },
+    })),
+  };
+
   return (
     <div className="blog-main">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(blogJsonLd) }}
+      />
       {/* Hero — same teal-blue gradient + interactive animated grid as home */}
       <section className="blog-hero">
         <KineticGrid className="blog-hero-grid" />
@@ -100,13 +130,13 @@ export default async function BlogPage({
             The Journal
           </div>
           <h1 className="blog-hero-title">
-            Orthopaedic Insights
+            Sports Injury Insights
             <br />
-            &amp; Joint Health
+            &amp; Return to Play
           </h1>
           <p className="blog-hero-description">
-            Plain-language articles on joint replacement, sports injuries, spine
-            care and recovery — written for patients, not textbooks.
+            Plain-language articles on ACL, knee and shoulder injuries, and
+            return to play — written for athletes, not textbooks.
           </p>
           <nav className="blog-filter" aria-label="Article categories">
             {categories.map((item) => (
@@ -158,7 +188,7 @@ export default async function BlogPage({
                     <div className="blog-author-details">
                       <div className="blog-author-name">Dr. Amit Aggrawal</div>
                       <div className="blog-author-tag">
-                        M.S (Orthopaedics) · Noida Orthopaedic Clinic
+                        M.S (Orthopaedics) · Sports Wala Doctor
                       </div>
                     </div>
                   </div>
@@ -173,7 +203,7 @@ export default async function BlogPage({
                 </h2>
                 <p className="blog-featured-excerpt">
                   {category === "All"
-                    ? "Articles on joint, spine and sports-injury care are published as they are written. Check back soon, or call the clinic in the meantime."
+                    ? "Articles on ACL, knee and shoulder injuries are published as they are written. Check back soon, or call the clinic in the meantime."
                     : "No articles in this category yet — choose “All” above to see everything that is published."}
                 </p>
               </div>

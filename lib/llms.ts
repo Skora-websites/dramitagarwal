@@ -26,16 +26,17 @@ export function getLlmsTxt(): string {
         .join("\n")
     : "- No articles are published yet.";
 
-  return `# Dr. Amit Aggrawal — Noida Orthopaedic Clinic
+  return `# Dr. Amit Aggrawal — Sports Wala Doctor
 
-> Orthopaedic surgeon in Sector 26, Noida, practising joint replacement, spine
-> surgery and sports injury care. Eighteen years of clinical experience. MBBS
-> and MS (Orthopaedics) from JLN Medical College, Ajmer. The site is the clinic's
-> own, written and maintained by the practice.
+> Sports injury orthopaedic surgeon in Sector 26, Noida, treating ACL and knee
+> ligament injuries, shoulder and rotator cuff injuries, and return-to-play
+> rehabilitation. Eighteen years of clinical experience. MBBS and MS
+> (Orthopaedics) from JLN Medical College, Ajmer. The site is the clinic's own,
+> written and maintained by the practice.
 
 ## Clinic
 
-- Name: Noida Orthopaedic Clinic
+- Name: Sports Wala Doctor
 - Doctor: Dr. Amit Aggrawal, MBBS, MS (Orthopaedics)
 - Address: Ground Floor, B2, Sector 26, Noida, Uttar Pradesh 201301, India
 - Phone: +91 965 408 5326
@@ -46,26 +47,27 @@ export function getLlmsTxt(): string {
 ## About
 
 - [About Dr. Amit Aggrawal](${u("/#about")}): training at JLN Medical College,
-  Ajmer, and current practice at Fortis Hospital, Noida and this clinic; joint
-  replacement, complex trauma and arthroscopy.
+  Ajmer, and current practice at Fortis Hospital, Noida and this clinic; sports
+  injury, arthroscopy and complex trauma.
 - [Experience and approach](${u("/#about")}): listen first, explain the
   diagnosis plainly, then treat only what needs treating.
-- [Care pathway](${u("/#pathway")}): what a consultation, imaging review and
-  follow-up look like, in order.
+- [Care pathway](${u("/#pathway")}): what a consultation, imaging review,
+  rehabilitation and return-to-play testing look like, in order.
 
 ## Specialities
 
 Each of these is described on the clinic page under Specialities.
 
-- [Joint Replacement](${u("/#specialties")}): hip and knee replacement,
-  including minimally invasive techniques.
-- [Spine Surgery](${u("/#specialties")}): disc disease, nerve compression,
-  decompression and spinal fusion.
-- [Sports Injury](${u("/#specialties")}): ACL and meniscal tears, rotator cuff
-  injuries, shoulder instability.
-- [Arthroscopy](${u("/#specialties")}): keyhole knee and shoulder surgery,
-  including ACL reconstruction.
-- [Complex Trauma](${u("/#specialties")}): fracture fixation and reconstruction.
+- [ACL & Knee Ligament Care](${u("/#specialties")}): ACL reconstruction,
+  multi-ligament injury, meniscal repair and cartilage injury.
+- [Shoulder & Rotator Cuff Care](${u("/#specialties")}): cuff repair, shoulder
+  dislocation, labral repair and throwing-shoulder assessment.
+- [Sports Arthroscopy](${u("/#specialties")}): keyhole knee, shoulder and ankle
+  surgery, including ACL reconstruction.
+- [Return-to-Play Rehabilitation](${u("/#specialties")}): strength, running and
+  landing milestones, and sport-specific testing before clearance.
+- [Sports Trauma & Fracture Care](${u("/#specialties")}): fracture fixation,
+  stress fractures, ankle and wrist injuries.
 
 ## Patient information
 
@@ -75,12 +77,12 @@ Each of these is described on the clinic page under Specialities.
   sends the request to the clinic's WhatsApp; the clinic can also be telephoned
   during opening hours.
 - [Gallery](${u("/#gallery")}): clinic and consultation photographs.
-- [FAQs](${u("/#faq")}): when to see an orthopaedic surgeon, knee replacement
-  recovery, ACL injuries, slipped discs and appointments.
+- [FAQs](${u("/#faq")}): when to see a sports injury specialist, ACL tears,
+  return-to-play timelines and appointments.
 
 ## Journal
 
-- [All articles](${u("/blog")}): the clinic's orthopaedic journal, with
+- [All articles](${u("/blog")}): the clinic's sports injury journal, with
   categories and search.
 
 ${journal}

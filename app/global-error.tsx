@@ -35,7 +35,7 @@ export default function GlobalError({
               color: "#4c627a",
             }}
           >
-            Noida Orthopaedic Clinic
+            Sports Wala Doctor
           </p>
           <h1 style={{ fontSize: "1.8rem", lineHeight: 1.2, margin: "10px 0 12px" }}>
             The site couldn&apos;t load.

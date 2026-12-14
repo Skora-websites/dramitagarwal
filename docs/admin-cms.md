@@ -15,6 +15,16 @@ A self-contained content dashboard for the clinic site. It lives entirely under
 2. Restart the dev server, then open `/admin`.
 3. Sign in with `admin@noidaorthopedicclinic.com` and that password.
 
+To set a known password after the account exists (the env var is only read when
+the account is first created), run:
+
+```bash
+node scripts/reset-admin-password.mjs "NewPassword123"
+```
+
+It rewrites the scrypt hash and clears every old session, so any device that was
+signed in needs the new password.
+
 On first run the panel seeds every collection from the site's own content
 modules (`lib/content.ts`, `lib/blog-content.ts`), so it opens with the real
 clinic copy, the nine gallery slides and the five existing articles. The password
@@ -31,6 +41,9 @@ derived from the account file.
 | `/admin/login` | Sign in. Rate-limited to 5 failed attempts per 10 minutes per IP (loopback is exempt outside production so back-to-back test runs are not locked out). |
 | `/admin` | Dashboard: published/draft/scheduled counts, gallery state, recently updated posts, activity log, content needing attention. |
 | `/admin/home` | Hero, about block, closing CTA, contact details, and the three featured articles for the home journal block. |
+| `/admin/services` | The five home-page service cards: title, description, image, care chips, the pinned Google review, publish/draft. |
+| `/admin/testimonials` | Patient reviews: one lead review for the big panel, the rest scroll underneath. Publish/draft, delete. |
+| `/admin/videos` | YouTube library: video id, title, tag, poster, publish/draft. The first published video is the big panel. |
 | `/admin/gallery` | Carousel slides: add, edit, reorder, hide, delete. |
 | `/admin/blogs` | Searchable/filterable post list with duplicate and delete. **Editing happens in an overlay here**, not on another page. |
 | `/admin/blogs/[id]` | Redirect only — sends the browser to `/admin/blogs?edit=<id>` so old links open the overlay. |
@@ -49,7 +62,10 @@ serialised per file:
 | `home.json` | Home page copy, images, CTAs, features` slugs |
 | `gallery.json` | Carousel slides |
 | `blogs.json` | Posts incl. rich HTML bodies and SEO fields |
-| `settings.json` | Site settings and the WhatsApp number / Search Console token |
+| `services.json` | Service cards: copy, image, care chips, pinned review, status |
+| `testimonials.json` | Google reviews, one flagged `featured` for the lead panel |
+| `videos.json` | YouTube ids, titles, tags, posters, status |
+| `settings.json` | Identity, contact details, social links, page SEO for `/` and `/blog`, integrations |
 | `account.json` | Account with scrypt hash/salt, session records, cookie secret |
 | `activity.json` | Last 40 administrative actions |
 
@@ -128,7 +144,7 @@ The public page `app/blog/[slug]` uses them exactly like this:
 
 | Field | On the page | When it is empty |
 | --- | --- | --- |
-| `seo.metaTitle` | `<title>` = meta title + `\| Dr. Amit Aggrawal` | the blog title is used |
+| `seo.metaTitle` | `<title>` = exactly the meta title | the blog title alone is used |
 | `seo.metaKeywords` | `<meta name="keywords">` | the tag is not written at all |
 | `seo.metaDescription` | `<meta name="description">` | a 160-character plain-text excerpt of the summary or body |
 | `seo.canonical` | canonical + `og:url` | `/blog/<slug>` |
@@ -153,30 +169,57 @@ therefore counts as hand-written: changing an old title never silently changes
 a URL that may already be live. A slug already in use is refused with the free
 alternative suggested, rather than quietly renamed.
 
+## The article editor
+
+The body is a WYSIWYG `contentEditable` surface (`components/admin/
+RichEditor.tsx`): the toolbar state, the formatting and the saved HTML are the
+same thing.
+
+- **Text** — paragraph, heading 2/3/4, quote and code block from one style
+  picker; bold, italic, underline, strikethrough, superscript and subscript;
+  text colour and highlight; clear formatting.
+- **Blocks** — bulleted and numbered lists, four alignments, divider.
+- **Insert** — link panel (address, text when nothing is selected, open in a new
+  tab, remove link, `Ctrl+K`), image panel with the site's image library and
+  alt/caption fields, table panel with rows, columns and an optional heading row.
+- **Undo / redo**, a live word count, and toolbar buttons that light up when the
+  caret sits inside the matching formatting.
+
+Everything the toolbar produces is inline-style HTML, which the save action
+filters through the allowlist below.
+
 ## Rich paste
 
-The article body is rich HTML. Pasting from Word, Google Docs or a web page is
-handled by `components/admin/RichEditor.tsx`:
+Pasting from Word, Google Docs, a PDF or a web page is handled in two passes:
 
 1. The `paste` event's `text/html` flavour is read first (plain text is used
    when there is none).
 2. `lib/admin/rich-paste.ts` tidies it in the browser: allowlisted tags and
-   inline styles kept, `mso-*` junk, `<o:p>`, conditional comments, notes,
+   inline styles kept; `mso-*` junk, `<o:p>`, conditional comments, notes,
    `<script>`, `<style>`, `<iframe>`, `<meta>`, `<link>` and every `on*`
    attribute dropped.
-3. Remote images in the pasted fragment are fetched once by
-   `rehostImageAction` and stored under `public/admin-uploads/`, so the article
-   does not depend on someone else's server. A failed fetch keeps the original
-   URL rather than dropping the picture.
-4. The fragment is inserted at the caret with a `Range`, not
-   `execCommand("insertHTML")` — the latter silently drops presentational
-   attributes such as a table's `border-collapse`.
+3. Style-only formatting becomes real tags. A PDF or Docs copy carries bold as
+   `<span style="font-weight:700">`, so those spans become `<strong>`, `<em>`,
+   `<u>` and `<s>`, the colour or size that is left stays on the tag, and the
+   empty span shells are removed. Docs' `<b style="font-weight:normal">` wrapper
+   is unwrapped, and each PDF line (`<div>`) becomes a paragraph.
+4. Images are imported: remote ones are fetched by `rehostImageAction`, and
+   base64 `data:` images (Word, Docs and PDF copies) are uploaded through
+   `uploadImageAction`. Both land in `public/admin-uploads/`, so the article does
+   not depend on someone else's server. A failed fetch keeps the original URL
+   rather than dropping the picture.
+5. The fragment is inserted at the caret as one `DocumentFragment`, not with
+   `execCommand("insertHTML")` — that would drop presentational attributes such
+   as a table's `border-collapse`, and node-by-node insertion reverses the
+   order of the pasted blocks.
 
 `lib/admin/sanitize.ts` is the authority. It runs in the save action and again
 when a public page renders, so stored HTML is verified twice. Allowed: headings,
 paragraphs, bold/italic/underline/strike, colours, alignment, font sizes,
 links, lists (including `<ol start>`), tables (colspan/rowspan, borders,
-padding), images and figures.
+padding), images and figures. `style` is allowed on every allowed tag — on the
+tag's own list, not only under `all`, because sanitize-html checks inline styles
+per tag; without that a red bold line loses its colour.
 
 ## Tests
 
@@ -201,16 +244,19 @@ a run).
 
 ## Wiring the public site to the CMS
 
-**Blog is wired.** `app/blog/page.tsx`, `app/blog/[slug]/page.tsx` and
-`app/sitemap.ts` read the CMS through `lib/public/blogs.ts`, which returns
-published posts only and re-sanitises the HTML. Nothing else on the public site
-reads the CMS yet:
+**Blog, home, services, testimonials and videos are wired.** Public pages read
+the CMS through `lib/public/blogs.ts` and `lib/public/site.ts`. Both return
+published records only:
 
-1. **Home page** — read `data/cms/home.json` in `app/page.tsx` and pass the
-   fields into the existing sections as props.
-3. **Gallery** — read `data/cms/gallery.json` for `GallerySection`'s slides.
-4. **Sitemap / robots** — read the published posts' `seo.inSitemap` in
-   `app/sitemap.ts`.
+- `/blog` and `/blog/[slug]` use `getPublishedPosts()`.
+- `/` passes `services`, `testimonials` and `videos` into the existing sections
+  as props, so the components stay presentational.
+- Home and blog-listing metadata come from `settings.pageSeo.home` and
+  `settings.pageSeo.blog`, canonical URL included; blog articles keep their own
+  SEO fields.
+- The footer prints `settings.contact` and `settings.socials`.
+
+Still static: the gallery carousel and the closing CTA copy on `/`.
 
 Tell me when you want that switch-over and I will do it as a separate change so
 the live site can be reviewed on its own.

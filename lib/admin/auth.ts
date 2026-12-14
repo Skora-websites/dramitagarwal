@@ -17,6 +17,7 @@ import {
 import {
   SESSION_COOKIE,
   makeCookieValue,
+  sessionSigningKey,
   verifySessionCookie,
 } from "@/lib/admin/session-token";
 import type { AccountFile, AdminAccount, SessionRecord } from "@/lib/admin/types";
@@ -141,7 +142,9 @@ export async function startSession(accountId: string): Promise<string> {
     sessions: [...current.sessions, session],
   }));
 
-  return makeCookieValue(session.id, file.sessionSecret);
+  const key = sessionSigningKey(file.sessionSecret);
+  if (!key) throw new Error("No session signing key is configured.");
+  return makeCookieValue(session.id, key);
 }
 
 /** The signed-in session, or null. Never throws. */

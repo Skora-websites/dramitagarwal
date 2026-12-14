@@ -10,7 +10,7 @@ import { clinic } from "@/lib/content";
  */
 
 export const alt =
-  "Dr. Amit Aggrawal — orthopaedic surgeon at Noida Orthopaedic Clinic, Sector 26, Noida";
+  "Dr. Amit Aggrawal — sports injury surgeon at Sports Wala Doctor, Sector 26, Noida";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -49,10 +49,10 @@ export default async function OpengraphImage() {
             Dr. Amit Aggrawal
           </div>
           <div style={{ display: "flex", fontSize: 40, lineHeight: 1.2, marginTop: 18, color: "#f2a65a" }}>
-            Orthopaedic Surgeon · Noida
+            Sports Injury Surgeon · Noida
           </div>
           <div style={{ display: "flex", fontSize: 28, lineHeight: 1.35, marginTop: 26, color: "#c9d8e8" }}>
-            Joint replacement · Spine · Sports injury
+            ACL & knee · Shoulder · Return to play
           </div>
         </div>
 
@@ -68,7 +68,7 @@ export default async function OpengraphImage() {
           }}
         >
           <div style={{ display: "flex" }}>Sector 26, Noida · M.B.B.S, M.S (Ortho)</div>
-          <div style={{ display: "flex" }}>noidaorthopedicclinic.com</div>
+          <div style={{ display: "flex" }}>sportswaladoctor.com</div>
         </div>
       </div>
     ),

@@ -25,7 +25,7 @@ npx next dev -p 3010
 | --- | --- | --- |
 | `ADMIN_PASSWORD` | for /admin | Bootstrap password; hashed with scrypt into `data/cms/account.json` on first sign-in |
 | `ADMIN_SECRET` | optional | Key used to sign the admin session cookie (otherwise derived from the account file) |
-| `NEXT_PUBLIC_SITE_URL` | optional | Canonical origin used by metadata, sitemap and robots. Falls back to `https://noidaorthopedicclinic.com` |
+| `NEXT_PUBLIC_SITE_URL` | optional | Canonical origin used by metadata, sitemap and robots. Falls back to `https://sportswaladoctor.com` (`lib/site.ts`) |
 
 No analytics, mailer or payment credential is read: the site runs none of them.
 
@@ -60,14 +60,26 @@ is required for them.
 After a deploy, confirm the crawler surface and the interface:
 
 ```bash
-node scripts/seo/validate.mjs https://noidaorthopedicclinic.com   # npm run seo:check
-node scripts/seo/csp-check.mjs https://noidaorthopedicclinic.com  # npm run seo:csp
-node scripts/quality/audit.mjs https://noidaorthopedicclinic.com  # npm run check:quality
+node scripts/seo/validate.mjs https://sportswaladoctor.com   # npm run seo:check
+node scripts/seo/csp-check.mjs https://sportswaladoctor.com  # npm run seo:csp
+node scripts/quality/audit.mjs https://sportswaladoctor.com  # npm run check:quality
 ```
 
 `check:quality` walks every sitemap page in a real browser and checks alt text,
 accessible names, labels, heading order, 24 px target sizes, text contrast,
 keyboard focus visibility, horizontal overflow at 320 px and dead internal links.
+
+## Crawler and server files
+
+| File | Served by |
+| --- | --- |
+| `/robots.txt` | `app/robots.ts` |
+| `/sitemap.xml` | `app/sitemap.ts` (CMS-driven) |
+| `/llms.txt`, `/llm.txt` | `app/llms.txt/route.ts`, `app/llm.txt/route.ts` → `lib/llms.ts` |
+| `/.well-known/security.txt` | `app/.well-known/security.txt/route.ts` (RFC 9116) |
+| `/manifest.webmanifest` | `app/manifest.ts` |
+
+The host is nginx; `.htaccess` is kept only for a directly served Apache/LiteSpeed root, and `docs/server/nginx-noida.conf` is the vhost reference. Set `server_name` and the certificate paths there to the domain that `NEXT_PUBLIC_SITE_URL` names, so canonical tags, the sitemap and the redirect all use one host.
 
 ## Before launch
 

@@ -27,7 +27,7 @@ export default function ArticlesSection({ posts }: { posts: BlogPostFull[] }) {
               <div className="home-article-section-title-block">
                 <h2>
                   <KineticText
-                    text="Orthopaedic Insights & Joint Health"
+                    text="Sports Injury Insights & Recovery"
                     mode="cinema"
                   />
                 </h2>

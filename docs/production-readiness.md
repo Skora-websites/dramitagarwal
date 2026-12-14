@@ -237,9 +237,11 @@ Protection Board of India as the escalation route.
 5. Sign in at `/admin`, change the password, and confirm the account shows the
    session you expect.
 6. Run against the live host:
-   `node scripts/seo/validate.mjs https://noidaorthopedicclinic.com`,
-   `node scripts/seo/csp-check.mjs https://noidaorthopedicclinic.com`,
-   `node scripts/quality/audit.mjs https://noidaorthopedicclinic.com`.
+   `node scripts/seo/validate.mjs https://sportswaladoctor.com`,
+   `node scripts/seo/csp-check.mjs https://sportswaladoctor.com`,
+   `node scripts/quality/audit.mjs https://sportswaladoctor.com`,
+   `node scripts/seo/audit-meta.mjs https://sportswaladoctor.com`,
+   `node scripts/seo/crawl-links.mjs https://sportswaladoctor.com`.
 7. Submit `sitemap.xml` in Search Console; paste the verification token into
    `/admin/settings` and redeploy so the meta tag is emitted.
 8. Confirm the WhatsApp number in `/admin/settings` is the one the clinic
@@ -252,3 +254,59 @@ Protection Board of India as the escalation route.
 - Retention period the clinic will honour (§5, item 3).
 - Image licensing evidence for the 15 stock photographs (§5, item 5).
 - Counsel review of the terms (§5, item 4).
+
+## 7. Launch audit — 14 December 2026
+
+Re-run against the dev server (`next dev -p 3124`), read-only scripts only:
+`node scripts/seo/audit-meta.mjs`, `node scripts/seo/crawl-links.mjs`,
+`node tests/launch-check.mjs`. Every line below is a response this audit saw.
+
+### Fixed in this pass
+
+| Problem found | Fix | Verified by |
+| --- | --- | --- |
+| The root layout set a site-wide canonical `/`, so `/admin/login` and the 404 page both claimed to be the home page | Removed from the layout; every public page names its own canonical | `/does-not-exist` and `/admin/login` now emit no canonical |
+| `/privacy` and `/terms` inherited the home page's `og:title`, `og:description` and `og:url` | Each page sets its own Open Graph block; the layout keeps only type/siteName/locale | Audit shows page-specific og fields on both |
+| `/blog` had no `og:image` or `twitter:image` | Every public page names the 1200×630 share card explicitly | Share image present on `/`, `/blog`, policies and articles |
+| The share image URL depended on the request host | Absolute `${SITE_URL}/opengraph-image` | `og:image` is `https://sportswaladoctor.com/opengraph-image` |
+| Article `og:image:width/height` claimed 1200×630 for files that are 1600×899 | Post cards declare url and alt only | No false dimensions in the markup |
+| Sitemap listed `https://…/` while the canonical was `https://…` | Sitemap home URL matches the canonical exactly | Every sitemap URL matches its canonical (10/10) |
+| A truncated meta description ended mid-word ("…the first season back re") | Rewritten to a complete sentence (127 characters) | Article `<meta name="description">` |
+| A leftover "Untitled article" draft from testing | Removed | `data/cms/blogs.json` holds six published posts, no drafts |
+| No web app manifest, no theme colour | Added `app/manifest.ts` and a `viewport` theme colour | `/manifest.webmanifest` 200, `<link rel="manifest">` and `<meta name="theme-color">` in the head |
+| The blog listing had no structured data of its own | Added `Blog` JSON-LD with its published posts | `"@type":"Blog"` on `/blog` |
+
+### Confirmed working
+
+- Icons: `/favicon.ico` (16/32/48 ICO), `/icon.png` (512×512), `/apple-icon.png`
+  (180×180) all return 200 with an image content type.
+- Titles and descriptions: unique on `/`, `/blog`, `/privacy`, `/terms` and every
+  article; article titles follow the CMS meta title.
+- Robots: allow-all, `Sitemap:` line, `/admin` kept out of the sitemap and
+  protected by a session check plus `noindex` and `X-Robots-Tag`.
+- Status codes: `/blog/` 308→`/blog`, `/index.html` 404, unknown routes 404 with
+  a branded page and no canonical.
+- Internal links: 13 targets across the four public pages, all 200, none with an
+  empty accessible name.
+- Headings: one `h1` per page, no skipped levels.
+- Images: no `<img>` without an `alt` attribute on any public page.
+- Appointment form: empty and invalid submits show field errors and move focus,
+  a valid submit opens exactly one WhatsApp hand-off to the clinic number and
+  keeps no data. There is no server-side form, so no spam or double-post surface.
+- Analytics: none installed; the privacy notice matches.
+
+### Needs a human before launch
+
+1. Confirm the WhatsApp number, phone, email, address and hours are the ones the
+   clinic answers (all are read from `/admin/settings`).
+2. Legal entity name, grievance contact and hosting provider in the privacy
+   notice; counsel review of the terms.
+3. Image licensing evidence for the stock photographs.
+4. Search Console verification token in `/admin/settings`, then redeploy, then
+   submit `sitemap.xml`.
+5. Share previews can only be confirmed on the live host: run
+   `audit-meta.mjs https://sportswaladoctor.com` after deploy and paste a page
+   into WhatsApp and X. Nothing in this audit proves how a network renders it.
+6. Run the full suites against the production build:
+   `npm run seo:check`, `npm run seo:csp`, `npm run check:quality`,
+   `npm run test:errors`.

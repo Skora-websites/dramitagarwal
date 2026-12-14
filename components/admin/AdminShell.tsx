@@ -9,6 +9,9 @@ import { logoutAction } from "@/lib/admin/actions";
 const NAV = [
   { href: "/admin", label: "Dashboard", group: "Overview" },
   { href: "/admin/home", label: "Home page", group: "Content" },
+  { href: "/admin/services", label: "Services", group: "Content" },
+  { href: "/admin/testimonials", label: "Testimonials", group: "Content" },
+  { href: "/admin/videos", label: "Videos", group: "Content" },
   { href: "/admin/gallery", label: "Gallery", group: "Content" },
   { href: "/admin/blogs", label: "Blogs", group: "Content" },
   { href: "/admin/settings", label: "Site settings", group: "Settings" },
@@ -32,6 +35,9 @@ function crumbsFor(pathname: string): { label: string; href?: string }[] {
 
   const known: Record<string, string> = {
     home: "Home page",
+    services: "Services",
+    testimonials: "Testimonials",
+    videos: "Videos",
     gallery: "Gallery",
     settings: "Site settings",
     account: "Account",

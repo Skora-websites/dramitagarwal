@@ -23,7 +23,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     {
-      url: `${SITE_URL}/`,
+      // Matches the canonical exactly: Next resolves "/" to the bare origin,
+      // and a sitemap that disagrees by one slash reads as a duplicate URL.
+      url: SITE_URL,
       lastModified: indexLastModified,
       changeFrequency: "weekly",
       priority: 1,

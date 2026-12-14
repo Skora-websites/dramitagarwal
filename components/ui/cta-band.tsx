@@ -124,7 +124,7 @@ export function CtaBand({
         <div className="cta-band-copy">
           <div className="cta-band-lockup" data-cta-reveal style={{ "--i": 0 } as CSSProperties}>
             <span className="cta-band-mark" aria-hidden="true" />
-            <span>Noida Orthopaedic Clinic</span>
+            <span>Sports Wala Doctor</span>
           </div>
           <p className="cta-band-slogan" data-cta-reveal style={{ "--i": 1 } as CSSProperties}>
             {slogan}
@@ -194,7 +194,7 @@ export function CtaBand({
         <div className="cta-band-media">
           <Image
             src={backgroundImage}
-            alt="A doctor explaining a knee X-ray during an orthopaedic consultation"
+            alt="A sports injury doctor explaining a knee X-ray during a consultation"
             fill
             sizes="(max-width: 991px) 92vw, 620px"
             className="anim-parallax"

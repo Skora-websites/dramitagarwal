@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Page not found | Dr. Amit Aggrawal",
+  description:
+    "The page you asked for is not on this site. The clinic home page and the journal are one click away.",
   robots: { index: false, follow: true },
 };
 

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Hero from "@/components/Hero";
 import ScrollBurnText from "@/components/ui/scroll-burn-text";
 import AboutSection from "@/components/arden/AboutSection";
@@ -9,9 +10,40 @@ import ReviewsSection from "@/components/arden/ReviewsSection";
 import ServicesSection from "@/components/arden/ServicesSection";
 import VideoSection from "@/components/arden/VideoSection";
 import { getHomeArticles } from "@/lib/home-articles";
+import { getPublicSite, keywordsOf, pageSeoFor } from "@/lib/public/site";
+import { SHARE_IMAGE } from "@/lib/site";
+
+/** Content is edited in the admin panel, so re-read it on a short cycle. */
+export const revalidate = 60;
+
+/** The home page's search appearance, edited under Settings → Page SEO. */
+export function generateMetadata(): Metadata {
+  const seo = pageSeoFor("home");
+  return {
+    title: seo.title,
+    description: seo.description,
+    keywords: keywordsOf(seo),
+    alternates: { canonical: seo.canonical || "/" },
+    robots: { index: seo.index, follow: seo.follow },
+    openGraph: {
+      type: "website",
+      url: seo.canonical || "/",
+      title: seo.title,
+      description: seo.description,
+      images: [{ ...SHARE_IMAGE }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: seo.title,
+      description: seo.description,
+      images: [SHARE_IMAGE.url],
+    },
+  };
+}
 
 export default async function HomePage() {
   const homeArticles = getHomeArticles();
+  const { services, testimonials, videos } = getPublicSite();
 
   return (
     <>
@@ -23,10 +55,10 @@ export default async function HomePage() {
       />
       <div className="main-wrapper">
         <AboutSection />
-        <ServicesSection />
+        <VideoSection videos={videos} />
+        <ServicesSection services={services} />
         <CarePathway />
-        <VideoSection />
-        <ReviewsSection />
+        <ReviewsSection testimonials={testimonials} />
         <ArticlesSection posts={homeArticles} />
         <GallerySection />
         <FaqSection />

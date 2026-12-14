@@ -51,7 +51,7 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
   const [phone, setPhone] = useState("");
   const [date, setDate] = useState("");
   const [slot, setSlot] = useState("Morning (10:00 AM – 1:00 PM)");
-  const [specialty, setSpecialty] = useState("Joint Replacement (Knee / Hip)");
+  const [specialty, setSpecialty] = useState("ACL / Knee Ligament Injury");
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   // Set when the browser refuses the new tab (pop-up blocker, in-app browser).
@@ -87,12 +87,12 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
 
   const buildWhatsAppUrl = () => {
     const formattedMessage = [
-      `*Appointment Request — Noida Orthopaedic Clinic*`,
-      `*Doctor:* Dr. Amit Aggrawal (Senior Orthopaedic Surgeon)`,
+      `*Appointment Request — Sports Wala Doctor*`,
+      `*Doctor:* Dr. Amit Aggrawal (Sports Injury Orthopaedic Surgeon)`,
       ``,
       `• *Patient Name:* ${name.trim()}`,
       `• *Contact Number:* ${phone.trim()}`,
-      `• *Concern / Specialty:* ${specialty}`,
+      `• *Sport / Injury:* ${specialty}`,
       `• *Preferred Date:* ${date || "Next Available"}`,
       `• *Preferred Slot:* ${slot}`,
       notes.trim() ? `• *Medical Note:* ${notes.trim()}` : "",
@@ -224,17 +224,17 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
             </div>
 
             <div className="modal-field">
-              <label htmlFor="modal-specialty">Concern / Specialty</label>
+              <label htmlFor="modal-specialty">Sport / Injury</label>
               <select
                 id="modal-specialty"
                 value={specialty}
                 onChange={(e) => setSpecialty(e.target.value)}
               >
-                <option value="Joint Replacement (Knee / Hip)">Joint Replacement (Knee / Hip)</option>
-                <option value="Knee Pain & Arthroscopy">Knee Pain & Arthroscopy</option>
-                <option value="Spine Surgery & Back Pain">Spine Surgery & Back Pain</option>
-                <option value="Sports Injury & Ligament (ACL/PCL)">Sports Injury & Ligament (ACL/PCL)</option>
-                <option value="Fracture & Complex Trauma">Fracture & Complex Trauma</option>
+                <option value="ACL / Knee Ligament Injury">ACL / Knee Ligament Injury</option>
+                <option value="Meniscus or Cartilage Injury">Meniscus or Cartilage Injury</option>
+                <option value="Shoulder / Rotator Cuff Injury">Shoulder / Rotator Cuff Injury</option>
+                <option value="Ankle, Wrist or Fracture Injury">Ankle, Wrist or Fracture Injury</option>
+                <option value="Return-to-Play Rehabilitation">Return-to-Play Rehabilitation</option>
                 <option value="General Orthopaedic Consultation">General Orthopaedic Consultation</option>
               </select>
             </div>
@@ -275,7 +275,7 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
                 id="modal-notes"
                 rows={2}
                 maxLength={500}
-                placeholder="Briefly describe pain duration, existing X-rays or MRI reports..."
+                placeholder="Your sport, the injury and how it happened. Add any X-ray or MRI reports..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />

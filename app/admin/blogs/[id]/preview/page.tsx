@@ -30,7 +30,7 @@ export async function generateMetadata({
   const post = getBlogs().find((item) => item.id === id);
   if (!post) return {};
 
-  const title = post.seo.metaTitle || `${post.title} | Dr. Amit Aggrawal`;
+  const title = post.seo.metaTitle || post.title;
   const description = post.seo.metaDescription || post.excerpt;
   const safeHtml = sanitizeBlogHtml(post.contentHtml || blocksToHtml(post.body ?? []));
   const canonical = post.seo.canonical || `/blog/${post.slug}`;
@@ -49,7 +49,7 @@ export async function generateMetadata({
       url: `${SITE_URL}${canonical.startsWith("http") ? "" : canonical}`,
       title: post.seo.ogTitle || title,
       description: post.seo.ogDescription || description,
-      siteName: "Noida Orthopaedic Clinic",
+      siteName: "Sports Wala Doctor",
       publishedTime: post.publishedAt ?? undefined,
       authors: [post.author],
       tags: post.tags,
@@ -87,7 +87,7 @@ export default async function AdminBlogPreviewPage({
     datePublished: post.publishedAt ?? undefined,
     dateModified: post.updatedAt,
     author: { "@type": "Person", name: post.author },
-    publisher: { "@type": "Organization", name: "Noida Orthopaedic Clinic" },
+    publisher: { "@type": "Organization", name: "Sports Wala Doctor" },
     mainEntityOfPage: absolute,
     articleSection: post.category,
     keywords: (post.seo.metaKeywords ?? "")

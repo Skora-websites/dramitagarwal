@@ -35,7 +35,10 @@ import {
   getBlogs,
   getGallery,
   getHome,
+  getServices,
   getSettings,
+  getTestimonials,
+  getVideos,
   logActivity,
   newId,
   update,
@@ -62,10 +65,16 @@ import type {
   ContentStatus,
   GallerySlide,
   HomeContent,
+  PageSeo,
+  ServiceRecord,
   SiteSettings,
+  TestimonialRecord,
+  VideoRecord,
 } from "@/lib/admin/types";
 import { saveFeaturedSlugs } from "@/lib/home-articles";
 import { sanitizeBlogHtml } from "@/lib/admin/sanitize";
+import { describeDeclaredType, sniffImageType } from "@/lib/security/image-type";
+import { fetchPublicBinary, UnsafeUrlError } from "@/lib/security/safe-fetch";
 
 export type ActionState = {
   ok: boolean;
@@ -269,16 +278,6 @@ export async function saveHomeAction(
   const { account } = await requireSession();
   const current = getHome();
 
-  const highlights = current.about.highlights.map((item, index) => ({
-    title: cleanSingleLine(asString(data, `highlight-title-${index}`), 60),
-    text: cleanText(asString(data, `highlight-text-${index}`), 240),
-  }));
-
-  const stats = current.about.stats.map((item, index) => ({
-    value: cleanSingleLine(asString(data, `stat-value-${index}`), 12),
-    label: cleanSingleLine(asString(data, `stat-label-${index}`), 80),
-  }));
-
   const featured = data
     .getAll("featured")
     .filter((value): value is string => typeof value === "string")
@@ -295,21 +294,6 @@ export async function saveHomeAction(
       secondaryCtaHref: cleanUrl(asString(data, "hero-cta2-href")),
       image: cleanImagePath(asString(data, "hero-image")),
       imageAlt: cleanSingleLine(asString(data, "hero-image-alt"), MAX.alt),
-    },
-    about: {
-      caption: cleanSingleLine(asString(data, "about-caption"), 60),
-      lead: cleanText(asString(data, "about-lead"), 600),
-      image: cleanImagePath(asString(data, "about-image")),
-      highlights,
-      stats,
-    },
-    cta: {
-      slogan: cleanSingleLine(asString(data, "cta-slogan"), 120),
-      title: cleanText(asString(data, "cta-title"), 160),
-      subtitle: cleanText(asString(data, "cta-subtitle"), 400),
-      buttonLabel: cleanSingleLine(asString(data, "cta-button-label"), 40),
-      buttonHref: cleanUrl(asString(data, "cta-button-href")),
-      backgroundImage: cleanImagePath(asString(data, "cta-background")),
     },
     contact: {
       phone: cleanSingleLine(asString(data, "contact-phone"), 40),
@@ -824,6 +808,11 @@ export async function saveSettingsAction(
     href: cleanUrl(asString(data, `social-href-${index}`)),
   }));
 
+  const pageSeo = {
+    home: pageSeoFrom(data, "home-seo", current.pageSeo.home),
+    blog: pageSeoFrom(data, "blog-seo", current.pageSeo.blog),
+  };
+
   const next: SiteSettings = {
     siteName: cleanSingleLine(asString(data, "siteName"), 80) || current.siteName,
     doctorName: cleanSingleLine(asString(data, "doctorName"), 80),
@@ -839,6 +828,14 @@ export async function saveSettingsAction(
       index: parseBoolean(asString(data, "seo-index"), true),
       follow: parseBoolean(asString(data, "seo-follow"), true),
     },
+    contact: {
+      phone: cleanSingleLine(asString(data, "contact-phone"), 40),
+      email: cleanEmail(asString(data, "contact-email")),
+      address: cleanSingleLine(asString(data, "contact-address"), 160),
+      hours: cleanSingleLine(asString(data, "contact-hours"), 120),
+      mapUrl: cleanUrl(asString(data, "contact-map")),
+    },
+    pageSeo,
     integrations: {
       whatsappNumber: cleanSingleLine(asString(data, "whatsapp"), 20).replace(/[^0-9]/g, ""),
       searchConsoleToken: cleanSingleLine(asString(data, "gsc-token"), 120),
@@ -852,6 +849,17 @@ export async function saveSettingsAction(
       "seo-title": "Search engines fall back to this when a page has none.",
     });
   }
+  if (!next.contact.phone) {
+    return fail("A clinic phone number is required.", {
+      "contact-phone": "The footer and the booking link use this number.",
+    });
+  }
+  if (!pageSeo.home.title || !pageSeo.blog.title) {
+    return fail("Both page titles are required.", {
+      [`${pageSeo.home.title ? "blog" : "home"}-seo-title`]:
+        "This is the browser tab and search-result title for the page.",
+    });
+  }
 
   await update<SiteSettings>("settings", () => next);
   await logActivity({
@@ -861,7 +869,305 @@ export async function saveSettingsAction(
     href: "/admin/settings",
   });
   revalidatePath("/admin/settings");
+  revalidatePath("/");
+  revalidatePath("/blog");
   return done("Settings saved.");
+}
+
+/** One page's SEO block, read from a prefixed group of fields. */
+function pageSeoFrom(data: FormData, prefix: string, fallback: PageSeo): PageSeo {
+  return {
+    title: cleanSingleLine(asString(data, `${prefix}-title`), MAX.metaTitle),
+    description: cleanText(asString(data, `${prefix}-description`), MAX.metaDescription),
+    keywords: cleanSingleLine(asString(data, `${prefix}-keywords`), 500),
+    canonical:
+      cleanHref(asString(data, `${prefix}-canonical`)) || fallback.canonical,
+    ogImage: cleanImagePath(asString(data, `${prefix}-image`)) || fallback.ogImage,
+    index: parseBoolean(asString(data, `${prefix}-index`), true),
+    follow: parseBoolean(asString(data, `${prefix}-follow`), true),
+  };
+}
+
+const parseList = (value: string, max: number) =>
+  value
+    .split(/[\n,]/)
+    .map((item) => cleanSingleLine(item, 90))
+    .filter(Boolean)
+    .slice(0, max);
+
+/* -------------------------------------------------------------------------- */
+/*                                  services                                  */
+/* -------------------------------------------------------------------------- */
+
+export async function saveServiceAction(
+  _prev: ActionState,
+  data: FormData,
+): Promise<ActionState> {
+  const { account } = await requireSession();
+  const id = cleanSingleLine(asString(data, "id"), 64);
+  const title = cleanSingleLine(asString(data, "title"), MAX.title);
+  const blurb = cleanText(asString(data, "blurb"), 400);
+  const image = cleanImagePath(asString(data, "image"));
+  const care = parseList(asString(data, "care"), 8);
+  const reviewName = cleanSingleLine(asString(data, "review-name"), 80);
+  const reviewQuote = cleanText(asString(data, "review-quote"), 600);
+  const reviewHref = cleanUrl(asString(data, "review-href"));
+  const status = parseStatus(asString(data, "status"));
+
+  const errors: Record<string, string> = {};
+  if (!title) errors.title = "A service title is required.";
+  if (!blurb) errors.blurb = "One or two sentences describe the service.";
+  if (!image) errors.image = "Choose an image for the card.";
+  if (!care.length) errors.care = "Add at least one item of care.";
+  if (reviewName && !reviewQuote) {
+    errors["review-quote"] = "Paste what the patient wrote.";
+  }
+  if (Object.keys(errors).length) return fail("Some fields need attention.", errors);
+
+  const services = getServices();
+  const nextReview = {
+    name: reviewName,
+    quote: reviewQuote,
+    date: cleanSingleLine(asString(data, "review-date"), 40),
+    href: reviewHref,
+  };
+
+  if (id) {
+    if (!services.some((service) => service.id === id)) {
+      return fail("That service no longer exists.");
+    }
+    await update<ServiceRecord[]>("services", (current) =>
+      current.map((service) =>
+        service.id === id
+          ? {
+              ...service,
+              title,
+              blurb,
+              image,
+              care,
+              review: nextReview,
+              status,
+              updatedAt: new Date().toISOString(),
+            }
+          : service,
+      ),
+    );
+  } else {
+    await update<ServiceRecord[]>("services", (current) => [
+      ...current,
+      {
+        id: newId(),
+        number: String(current.length + 1).padStart(2, "0"),
+        title,
+        blurb,
+        image,
+        care,
+        review: nextReview,
+        status,
+        updatedAt: new Date().toISOString(),
+      },
+    ]);
+  }
+
+  await logActivity({
+    actor: account.name,
+    action: id ? "Updated service" : "Added service",
+    target: title,
+    href: "/admin/services",
+  });
+  revalidatePath("/admin/services");
+  revalidatePath("/");
+  return done(id ? "Service updated." : "Service added.");
+}
+
+export async function deleteServiceAction(
+  _prev: ActionState,
+  data: FormData,
+): Promise<ActionState> {
+  const { account } = await requireSession();
+  const id = cleanSingleLine(asString(data, "id"), 64);
+  const services = getServices();
+  const service = services.find((item) => item.id === id);
+  if (!service) return fail("That service no longer exists.");
+
+  await update<ServiceRecord[]>("services", (current) =>
+    current.filter((item) => item.id !== id),
+  );
+  await logActivity({
+    actor: account.name,
+    action: "Deleted service",
+    target: service.title,
+    href: "/admin/services",
+  });
+  revalidatePath("/admin/services");
+  revalidatePath("/");
+  return done(`“${service.title}” deleted.`);
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                testimonials                                */
+/* -------------------------------------------------------------------------- */
+
+export async function saveTestimonialAction(
+  _prev: ActionState,
+  data: FormData,
+): Promise<ActionState> {
+  const { account } = await requireSession();
+  const id = cleanSingleLine(asString(data, "id"), 64);
+  const name = cleanSingleLine(asString(data, "name"), 80);
+  const quote = cleanText(asString(data, "quote"), 1200);
+  const date = cleanSingleLine(asString(data, "date"), 40);
+  const href = cleanUrl(asString(data, "href"));
+  const featured = parseBoolean(asString(data, "featured"), false);
+  const status = parseStatus(asString(data, "status"));
+
+  const errors: Record<string, string> = {};
+  if (!name) errors.name = "The patient's name is required.";
+  if (!quote) errors.quote = "Paste the review text.";
+  if (Object.keys(errors).length) return fail("Some fields need attention.", errors);
+
+  const testimonials = getTestimonials();
+  const exists = testimonials.some((item) => item.id === id);
+  if (id && !exists) return fail("That testimonial no longer exists.");
+
+  const record: TestimonialRecord = {
+    id: id || newId(),
+    name,
+    quote,
+    date,
+    href,
+    featured,
+    status,
+    updatedAt: new Date().toISOString(),
+  };
+
+  await update<TestimonialRecord[]>("testimonials", (current) => {
+    const next = exists
+      ? current.map((item) => (item.id === id ? record : item))
+      : [...current, record];
+    // Exactly one lead review, so the section never has to guess.
+    return featured
+      ? next.map((item) =>
+          item.id === record.id ? item : { ...item, featured: false },
+        )
+      : next;
+  });
+
+  await logActivity({
+    actor: account.name,
+    action: exists ? "Updated testimonial" : "Added testimonial",
+    target: name,
+    href: "/admin/testimonials",
+  });
+  revalidatePath("/admin/testimonials");
+  revalidatePath("/");
+  return done(exists ? "Testimonial updated." : "Testimonial added.");
+}
+
+export async function deleteTestimonialAction(
+  _prev: ActionState,
+  data: FormData,
+): Promise<ActionState> {
+  const { account } = await requireSession();
+  const id = cleanSingleLine(asString(data, "id"), 64);
+  const testimonials = getTestimonials();
+  const item = testimonials.find((row) => row.id === id);
+  if (!item) return fail("That testimonial no longer exists.");
+
+  await update<TestimonialRecord[]>("testimonials", (current) =>
+    current.filter((row) => row.id !== id),
+  );
+  await logActivity({
+    actor: account.name,
+    action: "Deleted testimonial",
+    target: item.name,
+    href: "/admin/testimonials",
+  });
+  revalidatePath("/admin/testimonials");
+  revalidatePath("/");
+  return done(`“${item.name}” deleted.`);
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                   videos                                   */
+/* -------------------------------------------------------------------------- */
+
+export async function saveVideoAction(
+  _prev: ActionState,
+  data: FormData,
+): Promise<ActionState> {
+  const { account } = await requireSession();
+  const id = cleanSingleLine(asString(data, "id"), 64);
+  const youtubeId = cleanSingleLine(asString(data, "youtubeId"), 40);
+  const title = cleanSingleLine(asString(data, "title"), MAX.title);
+  const tag = cleanSingleLine(asString(data, "tag"), 40);
+  const thumbnail = cleanImagePath(asString(data, "thumbnail"));
+  const status = parseStatus(asString(data, "status"));
+
+  const errors: Record<string, string> = {};
+  if (!/^[A-Za-z0-9_-]{6,20}$/.test(youtubeId)) {
+    errors.youtubeId = "Paste the 11-character id from the YouTube link.";
+  }
+  if (!title) errors.title = "A title is required.";
+  if (!tag) errors.tag = "A short tag, such as ACL Surgery.";
+  if (!thumbnail) errors.thumbnail = "Choose a poster image.";
+  if (Object.keys(errors).length) return fail("Some fields need attention.", errors);
+
+  const videos = getVideos();
+  const exists = videos.some((video) => video.id === id);
+  if (id && !exists) return fail("That video no longer exists.");
+
+  const record: VideoRecord = {
+    id: id || newId(),
+    youtubeId,
+    title,
+    tag,
+    href: `https://youtu.be/${youtubeId}`,
+    thumbnail,
+    status,
+    updatedAt: new Date().toISOString(),
+  };
+
+  await update<VideoRecord[]>("videos", (current) =>
+    exists
+      ? current.map((video) => (video.id === id ? record : video))
+      : [...current, record],
+  );
+
+  await logActivity({
+    actor: account.name,
+    action: exists ? "Updated video" : "Added video",
+    target: title,
+    href: "/admin/videos",
+  });
+  revalidatePath("/admin/videos");
+  revalidatePath("/");
+  return done(exists ? "Video updated." : "Video added.");
+}
+
+export async function deleteVideoAction(
+  _prev: ActionState,
+  data: FormData,
+): Promise<ActionState> {
+  const { account } = await requireSession();
+  const id = cleanSingleLine(asString(data, "id"), 64);
+  const videos = getVideos();
+  const video = videos.find((item) => item.id === id);
+  if (!video) return fail("That video no longer exists.");
+  if (videos.length <= 1) return fail("Keep at least one video in the library.");
+
+  await update<VideoRecord[]>("videos", (current) =>
+    current.filter((item) => item.id !== id),
+  );
+  await logActivity({
+    actor: account.name,
+    action: "Deleted video",
+    target: video.title,
+    href: "/admin/videos",
+  });
+  revalidatePath("/admin/videos");
+  revalidatePath("/");
+  return done(`“${video.title}” deleted.`);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -869,12 +1175,6 @@ export async function saveSettingsAction(
 /* -------------------------------------------------------------------------- */
 
 const UPLOAD_DIR = path.join(process.cwd(), "public", "admin-uploads");
-const ALLOWED = new Map<string, string>([
-  ["image/jpeg", "jpg"],
-  ["image/png", "png"],
-  ["image/webp", "webp"],
-  ["image/avif", "avif"],
-]);
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
 export async function uploadImageAction(
@@ -887,17 +1187,23 @@ export async function uploadImageAction(
   if (!(file instanceof File) || file.size === 0) {
     return fail("Choose a file to upload.");
   }
-  const extension = ALLOWED.get(file.type);
-  if (!extension) {
-    return fail("Upload a JPEG, PNG, WebP or AVIF image.");
-  }
   if (file.size > MAX_UPLOAD_BYTES) {
     return fail("Images must be under 5 MB.");
   }
 
-  const name = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}.${extension}`;
+  const bytes = Buffer.from(await file.arrayBuffer());
+  // The browser sends the type it likes; the bytes decide what is stored.
+  const kind = sniffImageType(bytes);
+  if (!kind) {
+    return fail(
+      `That file is not a JPEG, PNG, WebP or AVIF image (it says ${describeDeclaredType(file.type)}).`,
+    );
+  }
+
+  const name = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}.${kind.extension}`;
   await fs.mkdir(UPLOAD_DIR, { recursive: true });
-  await fs.writeFile(path.join(UPLOAD_DIR, name), Buffer.from(await file.arrayBuffer()));
+  // "wx" refuses to overwrite an existing file, even on a name collision.
+  await fs.writeFile(path.join(UPLOAD_DIR, name), bytes, { flag: "wx" });
 
   const src = `/admin-uploads/${name}`;
   await logActivity({
@@ -914,12 +1220,12 @@ export async function uploadImageAction(
  *
  * Pasted drafts from Word / Google Docs point at remote pictures; those links rot
  * and leak the reader's IP to whoever hosts them. This fetches the bytes once and
- * stores them beside our own uploads. Server-side fetching needs care: only
- * http(s), never a private address, a timeout, a type allowlist and a size cap.
+ * stores them beside our own uploads.
+ *
+ * The fetch goes through `lib/security/safe-fetch.ts`, which rejects private and
+ * link-local addresses on every hop, caps the body while it streams, and only
+ * accepts the four image formats the site serves. See docs/security/audit.md.
  */
-const PRIVATE_HOST =
-  /^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.0\.0\.0|::1|\[::1\]|172\.(1[6-9]|2\d|3[01])\.)/i;
-
 export async function rehostImageAction(
   _prev: ActionState,
   data: FormData,
@@ -931,55 +1237,30 @@ export async function rehostImageAction(
     return fail("Only http(s) image URLs can be imported.");
   }
 
-  let parsed: URL;
+  let fetched;
   try {
-    parsed = new URL(url);
-  } catch {
-    return fail("That image URL is not valid.");
+    fetched = await fetchPublicBinary(url, MAX_UPLOAD_BYTES);
+  } catch (error) {
+    return fail(
+      error instanceof UnsafeUrlError ? error.message : "Could not reach that image.",
+    );
   }
-  if (PRIVATE_HOST.test(parsed.hostname) || parsed.hostname.endsWith(".local")) {
-    return fail("That host is not allowed.");
+
+  const kind = sniffImageType(fetched.bytes);
+  if (!kind) {
+    return fail("That URL did not return a supported image.");
   }
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
+  const name = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}.${kind.extension}`;
+  await fs.mkdir(UPLOAD_DIR, { recursive: true });
+  await fs.writeFile(path.join(UPLOAD_DIR, name), fetched.bytes, { flag: "wx" });
 
-  try {
-    const response = await fetch(parsed.toString(), {
-      signal: controller.signal,
-      redirect: "follow",
-      headers: { accept: "image/*" },
-    });
-    if (!response.ok) {
-      return fail(`Could not fetch the image (HTTP ${response.status}).`);
-    }
-
-    const contentType = (response.headers.get("content-type") ?? "").split(";")[0].trim();
-    const extension = ALLOWED.get(contentType);
-    if (!extension) {
-      return fail("That URL did not return a supported image type.");
-    }
-
-    const bytes = Buffer.from(await response.arrayBuffer());
-    if (bytes.byteLength > MAX_UPLOAD_BYTES) {
-      return fail("That image is over 5 MB.");
-    }
-
-    const name = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}.${extension}`;
-    await fs.mkdir(UPLOAD_DIR, { recursive: true });
-    await fs.writeFile(path.join(UPLOAD_DIR, name), bytes);
-
-    const src = `/admin-uploads/${name}`;
-    await logActivity({
-      actor: account.name,
-      action: "Imported pasted image",
-      target: src,
-      href: "/admin/blogs",
-    });
-    return done("Image imported.", { value: src });
-  } catch {
-    return fail("Could not reach that image.");
-  } finally {
-    clearTimeout(timer);
-  }
+  const src = `/admin-uploads/${name}`;
+  await logActivity({
+    actor: account.name,
+    action: "Imported pasted image",
+    target: src,
+    href: "/admin/blogs",
+  });
+  return done("Image imported.", { value: src });
 }

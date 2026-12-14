@@ -2,40 +2,53 @@
 
 import { useEffect, useState } from "react";
 import HalftoneWordmarkFooter from "@/components/ui/halftone-wordmark-footer";
-import { clinic } from "@/lib/content";
+export type FooterContact = {
+  phone: string;
+  email: string;
+  address: string;
+  mapUrl: string;
+};
 
-const COLUMNS = [
-  {
-    title: "Clinic",
-    links: [
-      { label: "Home", href: "/" },
-      { label: "Blog", href: "/blog" },
-      { label: "Contact", book: true },
-    ],
-  },
-  {
-    title: "Legal",
-    links: [
-      { label: "Privacy", href: "/privacy" },
-      { label: "Terms", href: "/terms" },
-    ],
-  },
-  {
-    title: "Contact",
-    links: [
-      { label: clinic.phone, href: clinic.phoneHref },
-      { label: clinic.email, href: `mailto:${clinic.email}` },
-      { label: "WhatsApp", href: `https://wa.me/${clinic.whatsapp}` },
-    ],
-  },
-  {
-    title: "Visit",
-    links: [
-      { label: "Book Appointment", book: true },
-      { label: "Sector 26, Noida", href: clinic.maps },
-    ],
-  },
-];
+export type FooterSocial = { label: string; href: string };
+
+function columnsFor(contact: FooterContact, whatsapp: string) {
+  const tel = contact.phone.replace(/[^0-9+]/g, "");
+  return [
+    {
+      title: "Clinic",
+      links: [
+        { label: "Home", href: "/" },
+        { label: "Blog", href: "/blog" },
+        { label: "Contact", book: true },
+      ],
+    },
+    {
+      title: "Legal",
+      links: [
+        { label: "Privacy", href: "/privacy" },
+        { label: "Terms", href: "/terms" },
+      ],
+    },
+    {
+      title: "Contact",
+      links: [
+        { label: contact.phone, href: `tel:${tel}` },
+        { label: contact.email, href: `mailto:${contact.email}` },
+        {
+          label: "WhatsApp",
+          href: whatsapp ? `https://wa.me/${whatsapp}` : "#",
+        },
+      ],
+    },
+    {
+      title: "Visit",
+      links: [
+        { label: "Book Appointment", book: true },
+        { label: contact.address, href: contact.mapUrl },
+      ],
+    },
+  ];
+}
 
 const ICON_PROPS = {
   viewBox: "0 0 24 24",
@@ -69,27 +82,29 @@ const SOCIAL_ICONS = {
   ),
 };
 
-const SOCIALS = [
-  {
-    label: "Facebook",
-    href: "https://www.facebook.com/noidaorthopediccenter",
-    icon: SOCIAL_ICONS.facebook,
-  },
-  {
-    label: "Instagram",
-    href: "https://www.instagram.com/dramitaggrawal/",
-    icon: SOCIAL_ICONS.instagram,
-  },
-  {
-    label: "YouTube",
-    href: "https://www.youtube.com/@noidaorthopaediccenter",
-    icon: SOCIAL_ICONS.youtube,
-  },
-];
+function socialsFor(socials: FooterSocial[]) {
+  return socials.map((social) => ({
+    label: social.label,
+    href: social.href,
+    icon:
+      SOCIAL_ICONS[social.label.toLowerCase() as keyof typeof SOCIAL_ICONS] ??
+      SOCIAL_ICONS.facebook,
+  }));
+}
 
 const SANS_FALLBACK = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 
-export default function FooterHalftone() {
+export default function FooterHalftone({
+  contact,
+  socials,
+  whatsapp,
+  siteName,
+}: {
+  contact: FooterContact;
+  socials: FooterSocial[];
+  whatsapp: string;
+  siteName: string;
+}) {
   // Resolve the next/font family at runtime — canvas font strings can't use
   // CSS variables directly. The wordmark is Archivo Black; the small print
   // stays on the Helvetica body stack.
@@ -107,10 +122,10 @@ export default function FooterHalftone() {
   return (
     <HalftoneWordmarkFooter
       wordmark="dr. amit"
-      label={clinic.name}
+      label={siteName}
       meta="©2026 · Sector 26, Noida"
-      columns={COLUMNS}
-      socials={SOCIALS}
+      columns={columnsFor(contact, whatsapp)}
+      socials={socialsFor(socials)}
       palette={{
         background: "#d9e6f5",
         backgroundTo: "#b7cde9",

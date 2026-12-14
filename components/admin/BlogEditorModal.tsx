@@ -34,11 +34,10 @@ import type { BlogRecord, ContentStatus } from "@/lib/admin/types";
 const EMPTY: ActionState = { ok: false, message: "" };
 
 const CATEGORIES = [
-  "Joint Replacement",
+  "ACL & Knee",
+  "Shoulder Care",
   "Sports Medicine",
-  "Spine Care",
   "Recovery & Rehab",
-  "Bone Health",
 ];
 
 type Tab = "content" | "seo" | "publishing";
@@ -517,6 +516,7 @@ export default function BlogEditorModal({
               </p>
               <RichEditor
                 initialHtml={post.contentHtml ?? ""}
+                images={images}
                 onChange={setContentHtml}
                 error={errors.contentHtml}
               />

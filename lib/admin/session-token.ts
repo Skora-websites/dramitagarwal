@@ -27,6 +27,17 @@ function readAccount(): AccountSnapshot | null {
   }
 }
 
+/**
+ * The key that signs the cookie. `ADMIN_SECRET` wins when it is set, so the
+ * signing key can live outside the data directory (and survive a copy of it).
+ * Changing it signs every existing device out, which is the intended effect.
+ */
+export function sessionSigningKey(fileSecret: string | undefined): string | null {
+  const fromEnv = process.env.ADMIN_SECRET?.trim();
+  if (fromEnv) return fromEnv;
+  return fileSecret?.trim() ? fileSecret.trim() : null;
+}
+
 export function signSessionId(sessionId: string, secret: string): string {
   return crypto.createHmac("sha256", secret).update(sessionId).digest("base64url");
 }
@@ -42,7 +53,7 @@ export function verifySessionCookie(raw: string | undefined | null): string | nu
   if (!id || !signature) return null;
 
   const account = readAccount();
-  const secret = account?.sessionSecret;
+  const secret = sessionSigningKey(account?.sessionSecret);
   if (!account || !secret) return null;
 
   const expected = signSessionId(id, secret);

@@ -1,17 +1,19 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import KineticText from "@/components/ui/kinetic-text";
-import {
-  serviceReviews,
-  specialties,
-  type Specialty,
-} from "@/lib/content";
 import GradientNoise from "@/components/ui/gradient-noise";
 import { BookLink } from "@/components/ui/BookLink";
+import type { PublicService } from "@/lib/public/site";
 import { Stars } from "./icons";
 
-function ServiceCard({ service, index }: { service: Specialty; index: number }) {
-  const review = serviceReviews[service.title];
+function ServiceCard({
+  service,
+  index,
+}: {
+  service: PublicService;
+  index: number;
+}) {
+  const review = service.review;
   const initials = review
     ? review.name
         .split(/\s+/)
@@ -75,7 +77,7 @@ function ServiceCard({ service, index }: { service: Specialty; index: number }) 
       <div className="service-card-right-block">
         <div className="service-card-content-block">
           <div className="service-card-number-block" data-cinema-reveal="float">
-            <div className="heading-style-h5">{service.n}</div>
+            <div className="heading-style-h5">{service.number}</div>
             <div className="service-card-number-dot-wrapper">
               {Array.from({ length: 5 }).map((_, dot) => (
                 <div
@@ -139,7 +141,11 @@ function ServiceCard({ service, index }: { service: Specialty; index: number }) 
   );
 }
 
-export default function ServicesSection() {
+export default function ServicesSection({
+  services,
+}: {
+  services: PublicService[];
+}) {
   return (
     <section className="home-service" id="specialties">
       <GradientNoise />
@@ -150,13 +156,13 @@ export default function ServicesSection() {
               <div className="home-service-title-block">
                 <div className="section-caption">
                   <div className="label-text-l2" data-cinema-reveal="caption">
-                    Specialized field
+                    What we treat
                   </div>
                 </div>
                 <div className="home-service-title">
                   <h2>
                     <KineticText
-                      text="Comprehensive care across a wide range of orthopaedic conditions."
+                      text="Sports injury care built around your season, your sport and your return."
                       mode="cinema"
                     />
                   </h2>
@@ -164,7 +170,7 @@ export default function ServicesSection() {
               </div>
             </div>
             <div className="service-cards-block">
-              {specialties.slice(0, 5).map((service, index) => (
+              {services.slice(0, 5).map((service, index) => (
                 <div className="service-card-wrapper" key={service.title}>
                   <ServiceCard service={service} index={index} />
                 </div>

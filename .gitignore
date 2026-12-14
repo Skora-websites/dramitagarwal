@@ -25,6 +25,8 @@ artifacts/
 .shots/
 .perf/
 coverage/
+# Images pasted into the chat harness
+.cloud-attachments/
 
 # runtime content store for /admin (seeded on first boot)
 data/cms/

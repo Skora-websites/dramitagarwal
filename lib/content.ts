@@ -1,5 +1,5 @@
 export const clinic = {
-  name: "Noida Orthopaedic Clinic",
+  name: "Sports Wala Doctor",
   doctor: "Dr. Amit Aggrawal",
   credentials: "M.B.B.S, M.S (Orthopaedic Surgeon)",
   phone: "+91 965 408 5326",
@@ -20,7 +20,7 @@ export const stats = [
   { value: "18+", label: "Years of orthopaedic experience" },
   { value: "2", label: "Gold medals — MBBS & MS (Ortho)" },
   { value: "2", label: "Fellowships in arthroplasty & arthroscopy" },
-  { value: "3", label: "Joints replaced — hip, knee & shoulder" },
+  { value: "3", label: "Sports we treat most — cricket, running & badminton" },
 ];
 
 export type Specialty = {
@@ -34,108 +34,94 @@ export type Specialty = {
 export const specialties: Specialty[] = [
   {
     n: "01",
-    title: "Joint Replacement",
+    title: "ACL & Knee Ligament Care",
     blurb:
-      "Hip, knee and shoulder replacement using modern implant systems and tissue-sparing approaches, with a structured rehabilitation plan that begins from day one.",
-    care: [
-      "Total knee replacement",
-      "Hip replacement",
-      "Shoulder replacement",
-      "Implant selection",
-      "Post-operative rehabilitation",
-    ],
-    image: "/images/stock/or-surgery-closeup.jpg",
-  },
-  {
-    n: "02",
-    title: "Spine Surgery",
-    blurb:
-      "Care for disc disease, spinal instability and nerve compression — from conservative management through minimally invasive procedures and spinal fusions.",
-    care: [
-      "Slip disc & sciatica",
-      "Minimally invasive spine surgery",
-      "Spinal fusion",
-      "Nerve decompression",
-      "Post-operative recovery",
-    ],
-    image: "/images/stock/mri-radiologist.jpg",
-  },
-  {
-    n: "03",
-    title: "Sports Injury",
-    blurb:
-      "ACL tears, rotator cuff injuries, meniscal tears and shoulder instability — treated with a return-to-play mindset and a clear milestones-based recovery.",
+      "Complete care for the knee after a twist, a fall or a bad landing — from the first swollen day through reconstruction and a measured return to your sport.",
     care: [
       "ACL reconstruction",
+      "PCL & multi-ligament injury",
       "Meniscal repair",
-      "Rotator cuff repair",
-      "Shoulder instability",
-      "Return-to-sport rehabilitation",
+      "Cartilage injury",
+      "Return-to-play testing",
     ],
     image: "/images/stock/runner-legs.jpg",
   },
   {
-    n: "04",
-    title: "Arthroscopy",
+    n: "02",
+    title: "Shoulder & Rotator Cuff Care",
     blurb:
-      "Keyhole surgery for accurate diagnosis and faster recovery, using high-definition arthroscopic systems to treat joints with minimal disruption to surrounding tissue.",
+      "Overhead athletes and everyday shoulders alike: cuff tears, dislocations and labral injuries treated with the least surgery that restores a stable, strong shoulder.",
+    care: [
+      "Rotator cuff repair",
+      "Shoulder dislocation",
+      "Labral repair",
+      "Impingement care",
+      "Throwing-shoulder assessment",
+    ],
+    image: "/images/stock/or-surgery-closeup.jpg",
+  },
+  {
+    n: "03",
+    title: "Sports Arthroscopy",
+    blurb:
+      "Keyhole surgery for the knee, shoulder and ankle — smaller scars, less stiffness and a faster road back to training.",
     care: [
       "Knee arthroscopy",
       "Shoulder arthroscopy",
+      "Ankle arthroscopy",
       "Meniscal surgery",
       "Loose body removal",
-      "Diagnostic arthroscopy",
     ],
     image: "/images/stock/knee-arthroscopy.jpg",
   },
   {
-    n: "05",
-    title: "Complex Trauma",
+    n: "04",
+    title: "Return-to-Play Rehabilitation",
     blurb:
-      "Fracture fixation and reconstruction for high-energy injuries, with careful attention to alignment, soft tissue and early mobilisation.",
+      "A written plan with strength, speed and landing milestones — so you go back to your sport when the tissue is ready, not when the pain stops.",
     care: [
-      "Fracture fixation",
-      "Complex limb trauma",
-      "Non-union revision",
-      "Plaster & bracing",
-      "Polytrauma care",
+      "Strength & conditioning plan",
+      "Running and landing drills",
+      "Agility & change of direction",
+      "Gait and footwear review",
+      "Sport-specific testing",
     ],
-    image: "/images/stock/trauma-or-team.jpg",
+    image: "/images/stock/physio-instructing.jpg",
   },
   {
-    n: "06",
-    title: "Regenerative & PRP Care",
+    n: "05",
+    title: "Sports Trauma & Fracture Care",
     blurb:
-      "Non-surgical options for early joint wear, tendon pain and sports injuries — used selectively alongside physiotherapy and activity modification.",
+      "Fractures, stress injuries and high-energy trauma from the field — fixed with early movement in mind and a clear plan to get you back.",
     care: [
-      "PRP injections",
-      "Osteoarthritis care",
-      "Tendon pain management",
-      "Activity modification",
-      "Guided rehabilitation",
+      "Fracture fixation",
+      "Stress fractures",
+      "Ankle & wrist injuries",
+      "Ligament avulsion injuries",
+      "Plaster & bracing",
     ],
-    image: "/images/stock/kinesio-knee.jpg",
+    image: "/images/stock/trauma-or-team.jpg",
   },
 ];
 
 export const procedures = [
   {
-    tag: "Joint Replacement",
-    title: "Total Knee Replacement",
-    text: "Precision alignment, modern implants and a rehabilitation plan that starts the day after surgery.",
-    image: "/images/stock/or-surgery-closeup.jpg",
-  },
-  {
-    tag: "Sports Injury",
+    tag: "ACL & Knee",
     title: "Arthroscopic ACL Reconstruction",
-    text: "Keyhole reconstruction for a stable knee and a confident, measured return to sport.",
+    text: "Keyhole reconstruction with a graft chosen for your sport, and return-to-play testing before you train.",
     image: "/images/stock/knee-arthroscopy.jpg",
   },
   {
-    tag: "Spine Care",
-    title: "Minimally Invasive Spine Surgery",
-    text: "Targeted decompression for nerve pain, with less tissue trauma and a quicker recovery.",
-    image: "/images/stock/mri-radiologist.jpg",
+    tag: "Shoulder",
+    title: "Arthroscopic Rotator Cuff Repair",
+    text: "Double-row repair for a strong tendon-to-bone hold and a staged return to overhead sport.",
+    image: "/images/stock/or-surgery-closeup.jpg",
+  },
+  {
+    tag: "Sports Trauma",
+    title: "Fracture Fixation for Athletes",
+    text: "Stable fixation planned for early movement, with a training plan from the first week.",
+    image: "/images/stock/trauma-or-team.jpg",
   },
 ];
 
@@ -242,16 +228,10 @@ export const clinicReviews: ClinicReview[] = [
 /** The clinic's standing on Google, as shown on the listing header. */
 export const reviewRating = { score: "4.9", count: "420" };
 
-/** The review the section leads with: the freshest five-star story. */
-export const reviewHero = clinicReviews[0];
-
-/** Everything else rides the marquee strip. */
-export const reviewMarquee = clinicReviews.slice(1);
-
 export const aboutStats = [
   {
     value: "10k+",
-    text: "Patients treated across bone, joint and spine conditions",
+    text: "Patients treated for bone, joint and sports injuries",
   },
   {
     value: "18+",
@@ -267,11 +247,11 @@ export const aboutMainCard = {
   associatedLabel: "Associated with",
   associatedName: "Fortis Hospital, Noida",
   description:
-    "Board-certified orthopaedic surgeon with extensive clinical experience, focused on accurate diagnosis, clear treatment planning and evidence-based bone and joint care.",
+    "Board-certified orthopaedic surgeon with a sports-injury practice — accurate diagnosis, clear treatment planning and return-to-sport decisions built on evidence.",
 };
 
 export const aboutLead =
-  "Dr. Amit Aggrawal is a board-certified orthopaedic surgeon with eighteen years of clinical practice across joint replacement, spine and sports injuries — trained at JLN Medical College, Ajmer, and now consulting at Fortis Hospital and the Noida Orthopaedic Clinic, Sector 26.";
+  "Dr. Amit Aggrawal is a board-certified orthopaedic surgeon with eighteen years of clinical practice, most of it in sports injury — ACL and meniscus tears, shoulder and rotator cuff injuries, and return-to-play care. Trained at JLN Medical College, Ajmer, he now consults at Fortis Hospital and Sports Wala Doctor, Sector 26.";
 
 export const aboutPoints = [
   {
@@ -301,30 +281,30 @@ export const serviceReviews: Record<
   string,
   { quote: string; name: string; href: string }
 > = {
-  "Joint Replacement": {
-    quote: "I took my mother to Dr Amit for knee pain, and the treatment was really effective. The doctor gave her an injection, and she experienced relief almost immediately. We are very satisfied…",
-    name: "Aarti Seshadri",
-    href: "https://share.google/afqiwLtN9YEfzRFA0",
-  },
-  "Sports Injury": {
+  "ACL & Knee Ligament Care": {
     quote: "Excellent experience with Dr. Amit Agrawal for my ACL ligament reconstruction and Miniscus repair surgery. The procedure was smooth, and he explained everything clearly. Very professional…",
     name: "Sumit Kumar",
     href: "https://share.google/19bURqsixiquiH8ST",
   },
-  "Arthroscopy": {
+  "Shoulder & Rotator Cuff Care": {
     quote: "I was having shoulder pain for 6 months and after mri it was diagnosed complete rotator cuff tear, which got operated by arthroscopic double row cuff repair method by best sports surgeon…",
     name: "Ashok Kumar",
     href: "https://share.google/FpjbvFbCoH064HjuZ",
   },
-  "Complex Trauma": {
+  "Sports Arthroscopy": {
+    quote: "Just want to share my experience of arthroscopic acl reconstruction with Dr Amit Agrawal by far the most calm, humble dr I met... Just i would recommend any one suffering from sports injury should meet him..",
+    name: "BALKARAN SINGH",
+    href: "https://share.google/CfYdgi1AjdAlUFTr6",
+  },
+  "Return-to-Play Rehabilitation": {
+    quote: "My acl reconstruction done by dr amit Aggrawal Just after 20 days I am quite ok Physio ongoing",
+    name: "Khushi Sharma",
+    href: "https://share.google/fMeCWw8vKiWwptPs9",
+  },
+  "Sports Trauma & Fracture Care": {
     quote: "I am deeply grateful to Dr. Amit Aggrawal for giving me a new lease on life. After my initial femur nailing surgery failed, I suffered for almost a year with persistent pain and delayed…",
     name: "Moni Rithik",
     href: "https://share.google/VJNb63EHMGyTw2tOH",
-  },
-  "Regenerative & PRP Care": {
-    quote: "I am extremely happy and grateful with the treatment I received. I had been suffering from osteomalacia for more than two years, and within just two months of starting the treatment, I saw…",
-    name: "archana singh",
-    href: "https://share.google/LkWFDPWoN75k1QDrM",
   },
 };
 
@@ -343,12 +323,12 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
-    title: "Advanced Knee Replacement: Minimally Invasive Techniques",
+    title: "ACL Tears in Young Athletes: Repair, Reconstruct or Rehabilitate",
     excerpt:
-      "How modern approaches reduce tissue trauma, shorten hospital stays and support a smoother return to walking — and what to realistically expect from your new knee in the first year.",
-    category: "Joint Replacement",
+      "Not every torn ACL needs a new ligament. How age, sport and tear pattern decide between bracing, repair and reconstruction — and what the first season back really looks like.",
+    category: "ACL & Knee",
     date: "April 18, 2026",
-    image: "/images/stock/or-surgery-closeup.jpg",
+    image: "/images/stock/knee-arthroscopy.jpg",
     readTime: "6 min read",
   },
   {
@@ -361,29 +341,38 @@ export const blogPosts: BlogPost[] = [
     readTime: "5 min read",
   },
   {
-    title: "Sciatica or a Slipped Disc: Causes and Solutions",
+    title: "Meniscal Tears: To Repair or to Trim",
     excerpt:
-      "Understanding nerve pain that travels down the leg — and when it is time to see a specialist.",
-    category: "Spine Care",
+      "The knee's shock absorber matters. Where a tear sits decides whether it can be saved — and what that means for your return to sport.",
+    category: "ACL & Knee",
     date: "April 5, 2026",
-    image: "/images/stock/mri-radiologist.jpg",
+    image: "/images/stock/or-surgery-closeup.jpg",
     readTime: "4 min read",
+  },
+  {
+    title: "Shoulder Pain That Won't Settle: Rotator Cuff Explained",
+    excerpt:
+      "Why an overhead shoulder hurts at night, when a scan actually helps, and which treatment gets you throwing again.",
+    category: "Shoulder Care",
+    date: "March 14, 2026",
+    image: "/images/stock/physio-instructing.jpg",
+    readTime: "5 min read",
+  },
+  {
+    title: "PRP and GFC Injections: Hype vs Evidence in 2026",
+    excerpt:
+      "What these injections are, who they genuinely help, and the three questions to ask before you pay for a course.",
+    category: "Sports Medicine",
+    date: "January 23, 2026",
+    image: "/images/stock/kinesio-knee.jpg",
+    readTime: "6 min read",
   },
   {
     title: "Physiotherapy After Surgery: Why It Decides Your Outcome",
     excerpt:
       "The operation fixes the structure; physiotherapy restores the function. What a good rehabilitation programme actually looks like.",
     category: "Recovery & Rehab",
-    date: "March 14, 2026",
-    image: "/images/stock/physio-instructing.jpg",
-    readTime: "5 min read",
-  },
-  {
-    title: "Frozen Shoulder: Why It Takes a Year and What Shortens It",
-    excerpt:
-      "The three stages of adhesive capsulitis, what actually helps in each stage, and when a hydrodilatation or release is worth considering.",
-    category: "Bone Health",
-    date: "January 23, 2026",
+    date: "January 10, 2026",
     image: "/images/stock/physio-exercise.jpg",
     readTime: "5 min read",
   },
@@ -398,31 +387,31 @@ export type PathwayStep = {
 export const carePathway: PathwayStep[] = [
   {
     title: "Consultation",
-    text: "Your history comes first: when it hurts, what it stops you doing, what you have already tried. No scan is ordered before that conversation.",
+    text: "Your sport comes first: your position, your season, and when it hurts. No scan is ordered before that conversation.",
   },
   {
     title: "Examination & imaging",
-    text: "A focused clinical examination, then an X-ray or MRI only if the result would change the plan — not as a matter of routine.",
+    text: "A focused joint and ligament examination, then an X-ray or MRI only if the result would change the plan — not as a matter of routine.",
   },
   {
     title: "Diagnosis, explained",
-    text: "The problem is named in plain language, and every option is laid out — including doing nothing yet, and what happens if you wait.",
+    text: "The injury is named in plain language, and every option is laid out — including resting it, and what happens if you keep playing.",
   },
   {
     title: "The treatment plan",
-    text: "Physiotherapy, medication, an injection or an operation, with the expected timeline and the outcome you should realistically expect.",
+    text: "Physiotherapy, bracing, an injection or an operation, with the timeline and the level of sport you can realistically expect to reach.",
   },
   {
     title: "The procedure, if needed",
-    text: "When surgery is the answer, it is the smallest operation that solves the problem — planned around your anatomy, not a template.",
+    text: "When surgery is the answer, it is the smallest operation that restores your game — planned around your anatomy and your sport, not a template.",
   },
   {
     title: "Rehabilitation",
-    text: "A written recovery plan from week one, with strength and movement milestones you and your physiotherapist can check off.",
+    text: "A written recovery plan from week one, with strength, running and landing milestones you and your physiotherapist can check off.",
   },
   {
-    title: "Follow-up",
-    text: "Reviews at set intervals until the joint is doing its job. Discharge is decided on function, not on a date in the calendar.",
+    title: "Return to play & follow-up",
+    text: "Reviews at set intervals until you are back in training. Clearance is decided on strength and movement tests, not on a date in the calendar.",
   },
 ];
 
@@ -445,6 +434,14 @@ export const clinicVideos: ClinicVideo[] = [
     tag: "Knee Recovery",
     href: "https://youtu.be/u6ibN6o3dXA",
     thumbnail: "/images/videos/u6ibN6o3dXA.jpg",
+  },
+  {
+    id: "1YIyb76TsLU",
+    title:
+      "Back to badminton after surgery for recurrent shoulder dislocation",
+    tag: "Shoulder Recovery",
+    href: "https://youtu.be/1YIyb76TsLU",
+    thumbnail: "/images/videos/1YIyb76TsLU.jpg",
   },
   {
     id: "czxcCHCho7U",
@@ -546,129 +543,26 @@ export const galleryItems: GalleryItem[] = [
   },
 ];
 
-export const faqTabs = [
-  {
-    label: "General",
-    items: [
-      {
-        q: "What does an orthopaedic surgeon treat?",
-        a: "An orthopaedic surgeon specializes in diagnosing and treating disorders of bones, joints, ligaments, tendons and the spine — including arthritis, fractures, sports injuries, deformities and degenerative conditions.",
-      },
-      {
-        q: "When should I see an orthopaedic surgeon?",
-        a: "See a specialist if joint pain, swelling or stiffness lasts more than a few weeks, if an injury causes instability or an inability to bear weight, or if pain is limiting your sleep, work or daily activity.",
-      },
-      {
-        q: "Do I always need surgery for knee pain?",
-        a: "No. Most knee pain — including early arthritis, tendon pain and many meniscal injuries — responds to physiotherapy, activity modification, medication or injections. Surgery is considered only when symptoms persist despite structured non-surgical care.",
-      },
-      {
-        q: "Do I need a referral to visit the clinic?",
-        a: "No referral is needed. You can book directly by phone, WhatsApp or the appointment form. Bring any previous reports and scans if you have them.",
-      },
-      {
-        q: "What should I bring to my first visit?",
-        a: "Bring previous reports, X-rays or MRI scans, a list of current medications, your ID, insurance details if any, and notes about your symptoms and questions you want discussed.",
-      },
-    ],
-  },
-  {
-    label: "Conditions",
-    items: [
-      {
-        q: "What conditions does an orthopaedic surgeon commonly treat?",
-        a: "Osteoarthritis, ACL and meniscal tears, rotator cuff injuries, slipped disc and sciatica, spinal stenosis, fractures, frozen shoulder, sports injuries, and degenerative joint disease of the hip, knee and shoulder.",
-      },
-      {
-        q: "What are the signs of an ACL tear?",
-        a: "A pop at the time of injury, rapid swelling within a few hours, a feeling of instability, and difficulty turning or pivoting are common. Examination and an MRI confirm the diagnosis and guide treatment.",
-      },
-      {
-        q: "Can a slipped disc heal without surgery?",
-        a: "Yes — a large majority of slipped discs improve with physiotherapy, medication, activity modification and time. Surgery is reserved for persistent nerve weakness, uncontrolled pain or bladder and bowel symptoms, which need urgent attention.",
-      },
-      {
-        q: "What causes knee pain in young adults?",
-        a: "Injuries such as ACL or meniscal tears, patellofemoral pain, malalignment, overuse and early cartilage wear are the most common causes. An examination and imaging pinpoint the source.",
-      },
-      {
-        q: "Is clicking or cracking in joints normal?",
-        a: "Painless clicking is common and usually harmless. Clicking with pain, swelling, locking or a feeling of giving way should be evaluated by a specialist.",
-      },
-    ],
-  },
-  {
-    label: "Appointments",
-    items: [
-      {
-        q: "How do I book an appointment?",
-        a: "Call the clinic on +91 965 408 5326, send a WhatsApp message, or use the appointment form on this page. The clinic is open Monday to Saturday, 9:00 am to 10:00 pm.",
-      },
-      {
-        q: "What are the clinic timings?",
-        a: "The clinic runs Monday to Saturday, 9:00 am to 10:00 pm. Sundays are by appointment for urgent reviews only.",
-      },
-      {
-        q: "How early should I arrive?",
-        a: "Arrive fifteen minutes early to complete registration, verify details and prepare comfortably before your consultation starts.",
-      },
-      {
-        q: "Can I consult online or over WhatsApp?",
-        a: "Yes — follow-ups, report reviews and medication adjustments can often be handled over a video or WhatsApp consultation. New injuries are best assessed in person.",
-      },
-      {
-        q: "Can I reschedule my appointment?",
-        a: "Yes. Contact the clinic as early as you can — advance notice helps availability and reduces waiting time for other patients.",
-      },
-    ],
-  },
-  {
-    label: "Treatment",
-    items: [
-      {
-        q: "What is recovery like after knee replacement?",
-        a: "Patients usually begin walking with support within a day or two. A structured physiotherapy programme over the following weeks restores strength, movement and confidence, with most people returning to everyday activities within six to twelve weeks.",
-      },
-      {
-        q: "How are sports injuries treated?",
-        a: "Treatment depends on the injury: bracing and physiotherapy for sprains, and keyhole reconstruction for tears such as ACL, meniscus or rotator cuff — always with a structured return-to-play plan.",
-      },
-      {
-        q: "Is physiotherapy important after surgery?",
-        a: "Yes. Physiotherapy restores range of motion, strength and balance, and is the single biggest factor in how quickly and confidently patients return to their normal routine.",
-      },
-      {
-        q: "Are injections like PRP helpful?",
-        a: "PRP and similar injections can help selected patients with early arthritis or tendon problems, used alongside physiotherapy and activity modification rather than as a stand-alone fix.",
-      },
-      {
-        q: "How long does treatment usually take?",
-        a: "Duration depends on the diagnosis, severity and your response to therapy. Some problems settle in weeks; reconstructive procedures need a rehabilitation programme of several months.",
-      },
-    ],
-  },
-];
-
 export const faqs = [
   {
-    q: "When should I see an orthopaedic surgeon?",
-    a: "See a specialist if joint pain, swelling or stiffness lasts more than a few weeks, if an injury causes instability or an inability to bear weight, or if pain is limiting your sleep, work or daily activity.",
+    q: "When should I see a sports injury specialist?",
+    a: "See a specialist if pain or swelling after an injury lasts more than a few days, if the joint gives way or locks, if you cannot put weight on it, or if you cannot train at your usual level.",
   },
   {
-    q: "Do I always need surgery for knee pain?",
-    a: "No. Most knee pain — including early arthritis, tendon pain and many meniscal injuries — responds to physiotherapy, activity modification, medication or injections. Surgery is considered when symptoms persist despite structured non-surgical care.",
+    q: "Do I always need surgery for a knee injury?",
+    a: "No. Many ligament, meniscus and tendon injuries heal with bracing, physiotherapy and graded loading. Surgery is considered when the joint stays unstable, a tear will not heal, or you cannot get back to your sport without it.",
   },
   {
-    q: "What is recovery like after knee replacement?",
-    a: "Patients usually begin walking with support within a day or two. A structured physiotherapy programme over the following weeks restores strength, movement and confidence, with most people returning to everyday activities within six to twelve weeks.",
+    q: "How long until I can play again?",
+    a: "It depends on the injury. A simple sprain may settle in two to four weeks; an ACL reconstruction usually needs nine to twelve months of structured rehabilitation before match play. Clearance is based on strength and landing tests, not on the calendar.",
   },
   {
     q: "What are the signs of an ACL tear?",
     a: "A pop at the time of injury, rapid swelling within a few hours, a feeling of instability, and difficulty turning or pivoting are common. Examination and an MRI confirm the diagnosis and guide treatment.",
   },
   {
-    q: "Can a slipped disc heal without surgery?",
-    a: "Yes — a large majority of slipped discs improve with physiotherapy, medication, activity modification and time. Surgery is reserved for persistent nerve weakness, uncontrolled pain or bladder and bowel symptoms, which need urgent attention.",
+    q: "Can a meniscus or cartilage tear heal without surgery?",
+    a: "Some tears settle with physiotherapy and load management. Tears at the outer rim of the meniscus can heal or be repaired. Large tears that lock or catch the knee usually need keyhole surgery.",
   },
   {
     q: "How do I book an appointment?",

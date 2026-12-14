@@ -9,9 +9,19 @@
     "test:blog": "node tests/blog/run.mjs",
     "perf:mobile": "node scripts/perf/measure.mjs",
     "seo:check": "node scripts/seo/validate.mjs",
+    "seo:audit": "node scripts/seo/audit-meta.mjs",
+    "seo:links": "node scripts/seo/crawl-links.mjs",
+    "security:check": "node scripts/security/check.mjs",
+    "security:units": "node --experimental-strip-types scripts/security/units.mjs",
     "seo:csp": "node scripts/seo/csp-check.mjs",
     "check:quality": "node scripts/quality/audit.mjs",
-    "test:errors": "node tests/errors/run.mjs"
+    "test:errors": "node tests/errors/run.mjs",
+    "test:admin": "node tests/admin-panel/run.mjs",
+    "test:launch": "node tests/launch-check.mjs",
+    "test:upload": "node tests/security-upload.mjs"
+  },
+  "engines": {
+    "node": ">=20.9.0"
   },
   "dependencies": {
     "next": "^16.4.6",

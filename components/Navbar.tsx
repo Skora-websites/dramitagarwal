@@ -52,7 +52,7 @@ export default function Navbar() {
           <Link className="brand-logo" href="/" onClick={() => setOpen(false)}>
             <Image
               src="/images/logo.png"
-              alt="Noida Orthopedic Clinic — Dr. Amit Aggrawal"
+              alt="Sports Wala Doctor — Dr. Amit Aggrawal"
               width={260}
               height={52}
               priority

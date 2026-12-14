@@ -70,23 +70,6 @@ export interface HomeHero {
   imageAlt: string;
 }
 
-export interface HomeAbout {
-  caption: string;
-  lead: string;
-  image: string;
-  highlights: { title: string; text: string }[];
-  stats: { value: string; label: string }[];
-}
-
-export interface HomeCta {
-  slogan: string;
-  title: string;
-  subtitle: string;
-  buttonLabel: string;
-  buttonHref: string;
-  backgroundImage: string;
-}
-
 export interface HomeContact {
   phone: string;
   email: string;
@@ -97,8 +80,6 @@ export interface HomeContact {
 
 export interface HomeContent {
   hero: HomeHero;
-  about: HomeAbout;
-  cta: HomeCta;
   contact: HomeContact;
   /** Blog slugs shown in the home journal block, in order. Max 3. */
   featuredSlugs: string[];
@@ -121,6 +102,71 @@ export interface GallerySlide {
 }
 
 /* -------------------------------------------------------------------------- */
+/*                        services, testimonials, videos                      */
+/* -------------------------------------------------------------------------- */
+
+export interface ServiceReviewCopy {
+  name: string;
+  quote: string;
+  date: string;
+  href: string;
+}
+
+export interface ServiceRecord {
+  id: string;
+  /** Two-digit index shown on the card: "01". */
+  number: string;
+  title: string;
+  blurb: string;
+  image: string;
+  /** The "Care included" chips. */
+  care: string[];
+  /** A real Google review pinned to this service, shown on its photo. */
+  review: ServiceReviewCopy;
+  status: ContentStatus;
+  updatedAt: string;
+}
+
+export interface TestimonialRecord {
+  id: string;
+  name: string;
+  quote: string;
+  /** Google's own timestamp: "2 weeks ago". */
+  date: string;
+  href: string;
+  /** The one review the section leads with. */
+  featured: boolean;
+  status: ContentStatus;
+  updatedAt: string;
+}
+
+export interface VideoRecord {
+  id: string;
+  /** The YouTube id, e.g. "u6ibN6o3dXA". */
+  youtubeId: string;
+  title: string;
+  tag: string;
+  /** Watch link; filled from the id when left empty. */
+  href: string;
+  thumbnail: string;
+  status: ContentStatus;
+  updatedAt: string;
+}
+
+/** Search/social metadata for one fixed page of the site. */
+export interface PageSeo {
+  title: string;
+  description: string;
+  /** Comma-separated. */
+  keywords: string;
+  /** The address search engines should treat as this page's real URL. */
+  canonical: string;
+  ogImage: string;
+  index: boolean;
+  follow: boolean;
+}
+
+/* -------------------------------------------------------------------------- */
 /*                              settings / site                               */
 /* -------------------------------------------------------------------------- */
 
@@ -138,6 +184,10 @@ export interface SiteSettings {
   favicon: string;
   /** Public — rendered on the site. */
   socials: SocialLink[];
+  /** Public clinic contact details, printed in the footer and the CTA band. */
+  contact: HomeContact;
+  /** SEO for the two fixed public pages, editable from the panel. */
+  pageSeo: { home: PageSeo; blog: PageSeo };
   defaultSeo: {
     title: string;
     description: string;

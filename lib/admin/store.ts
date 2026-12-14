@@ -17,11 +17,12 @@ import path from "node:path";
 import { blogPostsFull } from "@/lib/blog-content";
 import { blocksToHtml } from "@/lib/admin/sanitize";
 import {
-  aboutLead,
-  aboutPoints,
-  aboutStats,
   clinic,
+  clinicReviews,
+  clinicVideos,
   galleryItems,
+  serviceReviews,
+  specialties,
 } from "@/lib/content";
 import type {
   AccountFile,
@@ -31,7 +32,10 @@ import type {
   GallerySlide,
   HomeContent,
   PostSeo,
+  ServiceRecord,
   SiteSettings,
+  TestimonialRecord,
+  VideoRecord,
 } from "@/lib/admin/types";
 
 export const CMS_DIR = path.join(process.cwd(), "data", "cms");
@@ -40,6 +44,9 @@ const FILES = {
   home: "home.json",
   gallery: "gallery.json",
   blogs: "blogs.json",
+  services: "services.json",
+  testimonials: "testimonials.json",
+  videos: "videos.json",
   settings: "settings.json",
   account: "account.json",
   activity: "activity.json",
@@ -233,38 +240,16 @@ function blocksFor(slug: string, excerpt: string): Block[] {
 function seedHome(): HomeContent {
   return {
     hero: {
-      eyebrow: "Orthopaedic surgeon · Sector 26, Noida",
+      eyebrow: "Sports injury surgeon · Sector 26, Noida",
       headline: "Meet Dr. Amit Aggrawal",
       subheadline:
-        "Joint replacement, spine and sports-injury care from a surgeon who explains the plan before the procedure.",
+        "ACL, knee and shoulder injury care from a surgeon who explains the plan before the procedure.",
       primaryCtaLabel: "Book Appointment",
       primaryCtaHref: "",
       secondaryCtaLabel: "Read the journal",
       secondaryCtaHref: "/blog",
-      image: "/images/dr-amit-cutout.webp",
+      image: "/images/dr-amit-hero-cutout.webp",
       imageAlt: "Dr. Amit Aggrawal, senior orthopaedic surgeon",
-    },
-    about: {
-      caption: "About the doctor",
-      lead: aboutLead,
-      image: "/images/dr-amit-about.jpg",
-      highlights: aboutPoints.map((point) => ({
-        title: point.title,
-        text: point.text,
-      })),
-      stats: aboutStats.slice(0, 3).map((stat) => ({
-        value: stat.value,
-        label: stat.text,
-      })),
-    },
-    cta: {
-      slogan: "Orthopaedic surgery & joint care · Sector 26, Noida",
-      title: "Walk in with pain.\nWalk out with a plan.",
-      subtitle:
-        "Eighteen years of orthopaedic practice and one approach: listen carefully, explain plainly, and treat only what needs treating.",
-      buttonLabel: "Book an appointment",
-      buttonHref: "",
-      backgroundImage: "/images/stock/consult-laptop.jpg",
     },
     contact: {
       phone: clinic.phone,
@@ -286,6 +271,57 @@ function seedGallery(): GallerySlide[] {
     alt: item.alt,
     caption: item.caption,
     href: "",
+    status: "published" as const,
+    updatedAt: nowIso(),
+  }));
+}
+
+function seedServices(): ServiceRecord[] {
+  return specialties.slice(0, 5).map((service, index) => {
+    const review = serviceReviews[service.title];
+    return {
+      id: newId(),
+      number: service.n || String(index + 1).padStart(2, "0"),
+      title: service.title,
+      blurb: service.blurb,
+      image: service.image,
+      care: service.care,
+      review: {
+        name: review?.name ?? "",
+        quote: review?.quote ?? "",
+        date: "",
+        href: review?.href ?? "",
+      },
+      status: "published" as const,
+      updatedAt: nowIso(),
+    };
+  });
+}
+
+function seedTestimonials(): TestimonialRecord[] {
+  return clinicReviews.map((review, index) => ({
+    id: newId(),
+    name: review.name,
+    quote: review.quote
+      .replace(/[\uE000-\uF8FF]/g, "")
+      .replace(/\s+/g, " ")
+      .trim(),
+    date: review.date,
+    href: review.href,
+    featured: index === 0,
+    status: "published" as const,
+    updatedAt: nowIso(),
+  }));
+}
+
+function seedVideos(): VideoRecord[] {
+  return clinicVideos.map((video) => ({
+    id: newId(),
+    youtubeId: video.id,
+    title: video.title,
+    tag: video.tag,
+    href: video.href,
+    thumbnail: video.thumbnail,
     status: "published" as const,
     updatedAt: nowIso(),
   }));
@@ -321,9 +357,9 @@ function seedSettings(): SiteSettings {
   return {
     siteName: clinic.name,
     doctorName: clinic.doctor,
-    tagline: "Orthopaedic surgery & joint care, Sector 26, Noida",
+    tagline: "Sports injury & return-to-play care, Sector 26, Noida",
     description:
-      "Dr. Amit Aggrawal — M.B.B.S, M.S (Orthopaedic Surgeon). Joint replacement, spine and sports injury specialist with 18+ years of experience.",
+      "Dr. Amit Aggrawal — M.B.B.S, M.S (Orthopaedic Surgeon). ACL, knee and shoulder sports injury specialist with 18+ years of experience.",
     logo: "/images/logo.png",
     favicon: "/favicon.ico",
     socials: clinic.socials.map((social) => ({
@@ -331,12 +367,43 @@ function seedSettings(): SiteSettings {
       href: social.href,
     })),
     defaultSeo: {
-      title: "Dr. Amit Aggrawal | Orthopaedic Surgeon, Noida",
+      title: "Dr. Amit Aggrawal | Sports Injury Surgeon, Noida",
       description:
-        "Joint replacement, spine and sports injury care at Noida Orthopaedic Clinic, Sector 26.",
+        "ACL, knee and shoulder sports injury care at Sports Wala Doctor, Sector 26.",
       image: "/images/portrait.jpg",
       index: true,
       follow: true,
+    },
+    contact: {
+      phone: clinic.phone,
+      email: clinic.email,
+      address: clinic.address,
+      hours: clinic.hours,
+      mapUrl: clinic.maps,
+    },
+    pageSeo: {
+      home: {
+        title: "Dr. Amit Aggrawal | Sports Injury Surgeon, Noida",
+        description:
+          "Dr. Amit Aggrawal, sports injury surgeon in Sector 26, Noida. ACL, knee and shoulder care with 18+ years of experience at Sports Wala Doctor.",
+        keywords:
+          "sports injury doctor Noida, ACL surgery Noida, knee ligament surgeon Noida, shoulder and rotator cuff surgeon Noida, sports orthopaedic Noida, Dr Amit Aggrawal, Sports Wala Doctor",
+        canonical: "/",
+        ogImage: "/images/portrait.jpg",
+        index: true,
+        follow: true,
+      },
+      blog: {
+        title: "Blog | Dr. Amit Aggrawal — Sports Injury Surgeon, Noida",
+        description:
+          "Plain-language articles on ACL and knee injuries, shoulder pain, return to play and sports injury recovery from Dr. Amit Aggrawal.",
+        keywords:
+          "sports injury blog Noida, ACL recovery articles, return to play advice, shoulder pain Noida, Dr Amit Aggrawal blog",
+        canonical: "/blog",
+        ogImage: "/images/portrait.jpg",
+        index: true,
+        follow: true,
+      },
     },
     integrations: {
       whatsappNumber: clinic.whatsapp,
@@ -393,6 +460,12 @@ function seed(collection: Collection): unknown {
       return seedGallery();
     case "blogs":
       return seedBlogs();
+    case "services":
+      return seedServices();
+    case "testimonials":
+      return seedTestimonials();
+    case "videos":
+      return seedVideos();
     case "settings":
       return seedSettings();
     case "account":
@@ -427,7 +500,39 @@ export function getBlogs(): BlogRecord[] {
   }
   return posts;
 }
-export const getSettings = () => read<SiteSettings>("settings");
+/**
+ * Settings gained `contact` and `pageSeo` after the file was first written, and a
+ * JSON store cannot add columns. Fill them from the seed once, persist, and
+ * serve the completed record — the same trick as `migratePosts`.
+ */
+function migrateSettings(settings: SiteSettings): SiteSettings {
+  const home = settings.pageSeo?.home;
+  const blog = settings.pageSeo?.blog;
+  const complete =
+    settings.contact &&
+    home &&
+    blog &&
+    typeof home.canonical === "string" &&
+    typeof blog.canonical === "string";
+  if (complete) return settings;
+
+  const base = seedSettings();
+  const next: SiteSettings = {
+    ...settings,
+    contact: settings.contact ?? base.contact,
+    pageSeo: {
+      home: { ...base.pageSeo.home, ...home },
+      blog: { ...base.pageSeo.blog, ...blog },
+    },
+  };
+  void write<SiteSettings>("settings", next).catch(() => undefined);
+  return next;
+}
+
+export const getSettings = () => migrateSettings(read<SiteSettings>("settings"));
+export const getServices = () => read<ServiceRecord[]>("services");
+export const getTestimonials = () => read<TestimonialRecord[]>("testimonials");
+export const getVideos = () => read<VideoRecord[]>("videos");
 export const getAccountFile = () => read<AccountFile>("account");
 export const getActivity = () => read<ActivityEntry[]>("activity");
 

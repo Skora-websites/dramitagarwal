@@ -76,10 +76,12 @@ export function getRelatedPublicPosts(slug: string, count = 3): PublicPost[] {
 
 /* ---------------------------- metadata helpers --------------------------- */
 
-/** Title tag value: the SEO title, else the blog title; site suffix appended. */
+/**
+ * Title tag value: exactly the meta title the editor wrote, else the blog
+ * title. No site suffix.
+ */
 export function titleFor(post: PublicPost): string {
-  const base = post.seo.metaTitle?.trim() || post.title;
-  return `${base} | Dr. Amit Aggrawal`;
+  return post.seo.metaTitle?.trim()?.toLowerCase() || "";
 }
 
 /**

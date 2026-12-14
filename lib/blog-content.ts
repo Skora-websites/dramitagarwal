@@ -163,7 +163,7 @@ export const postBodies: Record<string, BlogSection[]> = {
       ],
     },
   ],
-  "shoulder-pain-that-wont-settle-rotator-cuff-explained": [
+  "shoulder-pain-that-won-t-settle-rotator-cuff-explained": [
     {
       heading: "What the rotator cuff is — and why it complains",
       paragraphs: [
@@ -348,20 +348,3 @@ export const blogPostsFull: BlogPostFull[] = blogPosts.map((post) => {
       [{ heading: "Overview", paragraphs: [post.excerpt] }],
   };
 });
-
-export function getBlogPost(slug: string): BlogPostFull | undefined {
-  return blogPostsFull.find((post) => post.slug === slug);
-}
-
-/** Related posts: same category first, then recency. */
-export function getRelatedPosts(slug: string, count = 3): BlogPostFull[] {
-  const current = getBlogPost(slug);
-  if (!current) return blogPostsFull.slice(0, count);
-  const sameCategory = blogPostsFull.filter(
-    (p) => p.slug !== slug && p.category === current.category,
-  );
-  const others = blogPostsFull.filter(
-    (p) => p.slug !== slug && p.category !== current.category,
-  );
-  return [...sameCategory, ...others].slice(0, count);
-}

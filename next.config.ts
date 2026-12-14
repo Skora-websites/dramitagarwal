@@ -24,6 +24,11 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // Stop browsers guessing and stop prefetching names we do not need to leak.
+  { key: "X-DNS-Prefetch-Control", value: "off" },
+  // The appointment hand-off opens WhatsApp in a new window; giving it no
+  // handle back to this page is the point.
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   {
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
@@ -55,6 +60,14 @@ if (process.env.NODE_ENV === "production") {
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["localhost", "127.0.0.1"],
+  experimental: {
+    serverActions: {
+      // The panel allows 5 MB images, and the default 1 MB limit would reject
+      // them before the upload action ever ran. The extra room is multipart
+      // overhead, not a larger file allowance.
+      bodySizeLimit: "6mb",
+    },
+  },
   // No free framework fingerprint for scanners to key off.
   poweredByHeader: false,
   images: {
@@ -82,6 +95,14 @@ const nextConfig: NextConfig = {
       {
         // Crawler/AI files change rarely but must never be cached for a year.
         source: "/:file(robots.txt|sitemap.xml|llms.txt|llm.txt)",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=3600" },
+        ],
+      },
+      {
+        // RFC 9116 file; its own route sets the same cache policy, this keeps
+        // it consistent if the route is ever replaced by a static file.
+        source: "/.well-known/security.txt",
         headers: [
           { key: "Cache-Control", value: "public, max-age=3600" },
         ],

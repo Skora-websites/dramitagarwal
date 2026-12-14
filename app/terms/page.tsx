@@ -3,13 +3,26 @@ import Link from "next/link";
 import LegalPage from "@/components/legal/LegalPage";
 import KineticText from "@/components/ui/kinetic-text";
 import { clinic } from "@/lib/content";
+import { SHARE_IMAGE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Terms of use | Dr. Amit Aggrawal, Noida Orthopaedic Clinic",
+  title: "Terms of use | Dr. Amit Aggrawal, Sports Wala Doctor",
   description:
     "The terms that apply to this website: what it is, that articles are not medical advice, how appointment requests work, and the limits of the clinic's liability.",
   alternates: { canonical: "/terms" },
   robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    url: "/terms",
+    title: "Terms of use | Dr. Amit Aggrawal, Sports Wala Doctor",
+    description:
+      "The terms that apply to this website: what it is, that articles are not medical advice, how appointment requests work, and its limits of liability.",
+    images: [{ ...SHARE_IMAGE }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [SHARE_IMAGE.url],
+  },
 };
 
 const UPDATED = "2 December 2026";
@@ -24,7 +37,7 @@ export default function TermsPage() {
       <h2><KineticText text="What this website is" mode="cinema" /></h2>
       <p>
         This site describes {clinic.name}, the practice of {clinic.doctor} (
-        {clinic.credentials}), and publishes articles about orthopaedic care. It
+        {clinic.credentials}), and publishes articles about sports injury care. It
         lets you prepare an appointment request, which is sent by WhatsApp, and it
         gives you the clinic&rsquo;s address, phone number and consultation hours.
       </p>

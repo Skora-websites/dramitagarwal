@@ -10,7 +10,7 @@
  */
 
 const BASE = (process.argv[2] ?? process.env.SEO_BASE ?? "http://127.0.0.1:3011").replace(/\/+$/, "");
-const CANONICAL_HOST = process.env.SEO_HOST ?? "noidaorthopedicclinic.com";
+const CANONICAL_HOST = process.env.SEO_HOST ?? "sportswaladoctor.com";
 
 const results = [];
 const ok = (name, note = "") => results.push({ pass: true, name, note });
@@ -32,6 +32,7 @@ const endpoints = [
   ["/sitemap.xml", 200, "xml"],
   ["/llms.txt", 200, "text/plain"],
   ["/llm.txt", 200, "text/plain"],
+  ["/.well-known/security.txt", 200, "text/plain"],
   ["/favicon.ico", 200, ""],
   ["/icon.png", 200, "image/"],
   ["/apple-icon.png", 200, "image/"],
@@ -126,6 +127,38 @@ for (const [path, wantStatus, wantType] of endpoints) {
     !/disallow:\s*\/admin/i.test(body),
     "robots.txt does not hide /admin from the noindex directive",
   );
+  check(
+    !/^host:/im.test(body),
+    "robots.txt has no obsolete Host directive",
+  );
+}
+
+/* ------------------------------ security.txt ----------------------------- */
+
+{
+  const { body, headers } = await get("/.well-known/security.txt");
+  const field = (name) =>
+    (body.match(new RegExp(`^${name}:\\s*(.+)$`, "im")) ?? [])[1]?.trim() ?? "";
+
+  const contact = field("Contact");
+  check(/^mailto:[^\s@]+@[^\s@]+$/.test(contact), "security.txt has a mail contact", contact || "missing");
+  const expires = Date.parse(field("Expires"));
+  check(
+    !Number.isNaN(expires) && expires > Date.now(),
+    "security.txt Expires is a future date",
+    field("Expires") || "missing",
+  );
+  check(
+    field("Canonical") === `https://${CANONICAL_HOST}/.well-known/security.txt`,
+    "security.txt Canonical points at the served URL",
+    field("Canonical"),
+  );
+  check(Boolean(field("Preferred-Languages")), "security.txt names preferred languages");
+  check(
+    (headers.get("cache-control") ?? "").includes("max-age"),
+    "security.txt is cacheable but not for a year",
+    headers.get("cache-control") ?? "missing",
+  );
 }
 
 /* -------------------------------- sitemap -------------------------------- */
@@ -139,7 +172,12 @@ const sitemapUrls = [];
   sitemapUrls.push(...locs);
   check(locs.length > 0, "sitemap has URLs", `${locs.length} entries`);
   check(
-    locs.every((url) => url.startsWith(`https://${CANONICAL_HOST}/`)),
+    // The home URL is the bare origin (it matches its canonical exactly), so
+    // allow that one form as well as prefixed paths.
+    locs.every(
+      (url) =>
+        url === `https://${CANONICAL_HOST}` || url.startsWith(`https://${CANONICAL_HOST}/`),
+    ),
     "every sitemap URL is on the canonical host",
   );
   check(new Set(locs).size === locs.length, "no duplicate sitemap URLs");

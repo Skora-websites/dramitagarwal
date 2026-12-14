@@ -151,6 +151,135 @@ function walk(node: Node, doc: Document) {
   }
 }
 
+/* -------------------------------------------------------------------------- */
+/*                    style-based markup → semantic markup                    */
+/* -------------------------------------------------------------------------- */
+
+/** Block-level children mean a wrapper is layout, not a paragraph. */
+const BLOCK_TAGS = new Set([
+  "p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li",
+  "blockquote", "pre", "figure", "figcaption", "table", "thead", "tbody",
+  "tfoot", "tr", "td", "th", "caption", "hr", "section", "article",
+]);
+
+function parseStyle(style: string): Record<string, string> {
+  const props: Record<string, string> = {};
+  for (const part of style.split(";")) {
+    const [rawProp, ...rest] = part.split(":");
+    const prop = rawProp.trim().toLowerCase();
+    const value = rest.join(":").trim().toLowerCase();
+    if (prop && value) props[prop] = value;
+  }
+  return props;
+}
+
+function unwrap(element: Element) {
+  const parent = element.parentNode;
+  if (!parent) return;
+  while (element.firstChild) parent.insertBefore(element.firstChild, element);
+  parent.removeChild(element);
+}
+
+function wrap(strength: Element, tagNames: string[], doc: Document): Element {
+  let outer: Element | null = null;
+  let inner: Element | null = null;
+  for (const name of tagNames) {
+    const created = doc.createElement(name);
+    if (inner) inner.appendChild(created);
+    else outer = created;
+    inner = created;
+  }
+  if (!outer || !inner) return strength;
+  while (strength.firstChild) inner.appendChild(strength.firstChild);
+  return outer;
+}
+
+/**
+ * PDF and Google Docs copies carry formatting only as inline styles on spans,
+ * and Docs wraps the whole document in `<b style="font-weight:normal">`. That
+ * markup survives a round trip through the sanitizer but gives the editor no
+ * bold/italic buttons to light up and no tags for the site's own CSS to style.
+ * This pass converts the styles to real tags, so what was pasted looks like what
+ * was formatted.
+ */
+function semanticise(root: HTMLElement, doc: Document) {
+  for (const span of [...root.querySelectorAll("span")]) {
+    const style = span.getAttribute("style");
+    if (!style) {
+      unwrap(span);
+      continue;
+    }
+
+    const props = parseStyle(style);
+    const weight = props["font-weight"] ?? "";
+    const bold = weight === "bold" || weight === "bolder" || Number(weight) >= 600;
+    const italic = props["font-style"] === "italic" || props["font-style"] === "oblique";
+    const decoration = props["text-decoration"] ?? props["text-decoration-line"] ?? "";
+    const underline = decoration.includes("underline");
+    const strike = decoration.includes("line-through");
+
+    if (bold || italic || underline || strike) {
+      const kept = { ...props };
+      if (bold) delete kept["font-weight"];
+      if (italic) delete kept["font-style"];
+      if (underline || strike) delete kept["text-decoration"];
+
+      const tags = [
+        ...(bold ? ["strong"] : []),
+        ...(italic ? ["em"] : []),
+        ...(underline ? ["u"] : []),
+        ...(strike ? ["s"] : []),
+      ];
+      const wrapped = wrap(span, tags, doc);
+      // Whatever was not turned into a tag (colour, size, alignment) rides on
+      // the outermost new tag, because the old span is about to leave.
+      const remaining = Object.entries(kept)
+        .map(([prop, value]) => `${prop}: ${value}`)
+        .join("; ");
+      if (remaining) wrapped.setAttribute("style", remaining);
+      span.parentNode?.insertBefore(wrapped, span);
+      span.remove();
+      continue;
+    }
+
+    // A span with nothing left to say is noise.
+    if (!span.getAttribute("style") && !span.getAttribute("class")) unwrap(span);
+  }
+
+  // Google Docs indents the whole draft with a bold wrapper set to normal weight.
+  for (const element of [...root.querySelectorAll("b, strong")]) {
+    const style = element.getAttribute("style") ?? "";
+    if (/font-weight:\s*(normal|400)/i.test(style)) unwrap(element);
+  }
+
+  // PDF copies produce one <div> per line. A div with no block inside is a
+  // paragraph, and the article stylesheet gives paragraphs their rhythm.
+  for (const div of [...root.querySelectorAll("div")]) {
+    if (!div.isConnected) continue;
+    const hasBlock = [...div.children].some((child) =>
+      BLOCK_TAGS.has(child.tagName.toLowerCase()),
+    );
+    if (hasBlock) {
+      unwrap(div);
+      continue;
+    }
+    const paragraph = doc.createElement("p");
+    for (const attribute of [...div.attributes]) {
+      paragraph.setAttribute(attribute.name, attribute.value);
+    }
+    while (div.firstChild) paragraph.appendChild(div.firstChild);
+    div.replaceWith(paragraph);
+  }
+
+  // Empty paragraphs and spans left behind by the paste add blank gaps.
+  for (const element of [...root.querySelectorAll("p, span")]) {
+    if (element.children.length) continue;
+    if (element.querySelector("img, br")) continue;
+    if ((element.textContent ?? "").replace(/\u00a0/g, " ").trim()) continue;
+    element.remove();
+  }
+}
+
 /** Clipboard HTML → editor-ready HTML. */
 export function cleanPastedHtml(html: string): string {
   if (!html) return "";
@@ -158,6 +287,7 @@ export function cleanPastedHtml(html: string): string {
 
   const doc = new window.DOMParser().parseFromString(html, "text/html");
   walk(doc.body, doc);
+  semanticise(doc.body, doc);
 
   // Word often leaves the whole draft inside one <span style="...">; strip any
   // wrapper that only carried mso styles (the attributes are gone by now).
@@ -176,6 +306,22 @@ export function remoteImageSources(html: string): string[] {
   return [...found];
 }
 
+/**
+ * Images the clipboard embedded as base64 (Word, Google Docs and PDF copies do
+ * this). They have to be uploaded, because the article HTML may not carry
+ * data: URLs.
+ */
+export function embeddedImageSources(html: string): string[] {
+  if (!html || typeof window === "undefined") return [];
+  const doc = new window.DOMParser().parseFromString(html, "text/html");
+  const found = new Set<string>();
+  for (const img of doc.querySelectorAll("img[src]")) {
+    const src = img.getAttribute("src") ?? "";
+    if (/^data:image\//i.test(src)) found.add(src);
+  }
+  return [...found];
+}
+
 /** Swap remote sources for the re-hosted ones. */
 export function replaceImageSources(
   html: string,
@@ -189,11 +335,4 @@ export function replaceImageSources(
     if (replacement) img.setAttribute("src", replacement);
   }
   return doc.body.innerHTML.trim();
-}
-
-/** Plain text of a clipboard's HTML, for the no-HTML fallback path. */
-export function htmlToPlainText(html: string): string {
-  if (!html || typeof window === "undefined") return "";
-  const doc = new window.DOMParser().parseFromString(html, "text/html");
-  return (doc.body.textContent ?? "").replace(/\s+/g, " ").trim();
 }

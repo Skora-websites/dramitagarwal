@@ -5,11 +5,98 @@ import { useActionState, useEffect } from "react";
 import { saveSettingsAction, type ActionState } from "@/lib/admin/actions";
 import { CharField, Feedback, ImageField, SubmitButton, useFocusFirstError } from "@/components/admin/ui";
 import { useDirty } from "@/components/admin/useDirty";
-import type { SiteSettings } from "@/lib/admin/types";
+import type { PageSeo, SiteSettings } from "@/lib/admin/types";
 
 export type SettingsFormValues = SiteSettings;
 
 const EMPTY: ActionState = { ok: false, message: "" };
+
+function PageSeoFields({
+  prefix,
+  heading,
+  url,
+  values,
+  images,
+  errors,
+}: {
+  prefix: string;
+  heading: string;
+  url: string;
+  values: PageSeo;
+  images: string[];
+  errors: Record<string, string>;
+}) {
+  return (
+    <div className="admin-seo-group">
+      <h3 className="admin-h3">{heading}</h3>
+      <p className="admin-hint">
+        Appears at <code>{url}</code>. The preview updates when you save.
+      </p>
+      <div className="admin-grid admin-grid--two">
+        <CharField
+          name={`${prefix}-title`}
+          label="Title tag"
+          max={70}
+          counterTarget={60}
+          defaultValue={values.title}
+          error={errors[`${prefix}-title`]}
+          required
+        />
+        <CharField
+          name={`${prefix}-keywords`}
+          label="Keywords"
+          max={300}
+          defaultValue={values.keywords}
+          hint="Comma-separated. A hint for search engines, not a ranking lever."
+        />
+        <CharField
+          name={`${prefix}-description`}
+          label="Meta description"
+          max={200}
+          counterTarget={160}
+          multiline
+          rows={2}
+          defaultValue={values.description}
+        />
+        <CharField
+          name={`${prefix}-canonical`}
+          label="Canonical URL"
+          max={400}
+          defaultValue={values.canonical}
+          error={errors[`${prefix}-canonical`]}
+          hint="The address search engines should treat as this page's real URL. A path such as / or /blog, or a full https:// URL."
+        />
+        <ImageField
+          name={`${prefix}-image`}
+          label="Share image"
+          images={images}
+          defaultValue={values.ogImage}
+          hint="Shown when the page is shared on social apps."
+        />
+        <div className="admin-grid">
+          <label className="admin-check">
+            <input
+              type="checkbox"
+              name={`${prefix}-index`}
+              value="true"
+              defaultChecked={values.index}
+            />
+            <span>Allow search engines to index this page</span>
+          </label>
+          <label className="admin-check">
+            <input
+              type="checkbox"
+              name={`${prefix}-follow`}
+              value="true"
+              defaultChecked={values.follow}
+            />
+            <span>Let search engines follow links on it</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function SettingsForm({
   settings,
@@ -94,6 +181,55 @@ export default function SettingsForm({
       <section className="admin-section">
         <div className="admin-section-head">
           <div>
+            <h2 className="admin-h2">Contact details</h2>
+            <p className="admin-h2-hint">
+              Public — printed in the footer, the closing call-to-action band and the
+              WhatsApp links.
+            </p>
+          </div>
+        </div>
+
+        <div className="admin-grid admin-grid--two">
+          <CharField
+            name="contact-phone"
+            label="Phone"
+            max={40}
+            defaultValue={settings.contact.phone}
+            error={errors["contact-phone"]}
+            required
+          />
+          <CharField
+            name="contact-email"
+            label="Email"
+            type="email"
+            max={160}
+            defaultValue={settings.contact.email}
+          />
+          <CharField
+            name="contact-address"
+            label="Clinic address"
+            max={160}
+            defaultValue={settings.contact.address}
+          />
+          <CharField
+            name="contact-hours"
+            label="Opening hours"
+            max={120}
+            defaultValue={settings.contact.hours}
+            hint="Shown on the contact line, for example “Mon–Sat, 9 am – 10 pm”"
+          />
+          <CharField
+            name="contact-map"
+            label="Google Maps link"
+            max={400}
+            defaultValue={settings.contact.mapUrl}
+          />
+        </div>
+      </section>
+
+      <section className="admin-section">
+        <div className="admin-section-head">
+          <div>
             <h2 className="admin-h2">Social links</h2>
             <p className="admin-h2-hint">
               Public — these also feed <code>sameAs</code> in the clinic schema.
@@ -119,6 +255,36 @@ export default function SettingsForm({
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="admin-section">
+        <div className="admin-section-head">
+          <div>
+            <h2 className="admin-h2">Page SEO</h2>
+            <p className="admin-h2-hint">
+              The title, description and tags search engines and social apps show
+              for these two pages. Article pages carry their own SEO in the blog
+              editor.
+            </p>
+          </div>
+        </div>
+
+        <PageSeoFields
+          prefix="home-seo"
+          heading="Home page"
+          url="/"
+          values={settings.pageSeo.home}
+          images={images}
+          errors={errors}
+        />
+        <PageSeoFields
+          prefix="blog-seo"
+          heading="Blog listing"
+          url="/blog"
+          values={settings.pageSeo.blog}
+          images={images}
+          errors={errors}
+        />
       </section>
 
       <section className="admin-section">
